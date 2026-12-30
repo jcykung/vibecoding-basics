@@ -1771,6 +1771,18 @@
           return Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR);
         }
 
+        /* Fixed canvases must cover the whole screen, even while mobile browser bars show or hide.
+           100vh is the largest viewport height, so the canvases never fall short of the visible screen. */
+        const vpHeightProbe = document.createElement("div");
+        vpHeightProbe.setAttribute("aria-hidden", "true");
+        vpHeightProbe.style.cssText =
+          "position:fixed;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none;";
+        document.body.appendChild(vpHeightProbe);
+        function viewportHeight() {
+          const h = Math.round(vpHeightProbe.getBoundingClientRect().height);
+          return h > 0 ? h : window.innerHeight;
+        }
+
         /* =================================================================
          1. SCROLL REVEAL (bidirectional: slides in from sides, back out on reverse)
          ================================================================= */
@@ -2582,7 +2594,7 @@
         function resizeRiverCanvas() {
           const dpr = canvasDpr();
           const vw = window.innerWidth,
-            vh = window.innerHeight;
+            vh = viewportHeight();
           if (
             riverDpr === dpr &&
             riverCanvas.width === Math.round(vw * dpr) &&
@@ -2597,16 +2609,17 @@
         }
         function resizeBoatCanvas() {
           const dpr = canvasDpr();
+          const vh = viewportHeight();
           boatCanvas.width = Math.round(window.innerWidth * dpr);
-          boatCanvas.height = Math.round(window.innerHeight * dpr);
+          boatCanvas.height = Math.round(vh * dpr);
           boatCanvas.style.width = window.innerWidth + "px";
-          boatCanvas.style.height = window.innerHeight + "px";
+          boatCanvas.style.height = vh + "px";
           boatCanvas._dpr = dpr;
         }
 
         function buildRiverGeometry() {
           const vw = window.innerWidth;
-          const vh = window.innerHeight;
+          const vh = viewportHeight();
           const scrollY =
             window.scrollY || document.documentElement.scrollTop || 0;
           /* The river ends on the ocean canvas's mouth line (local y = OCEAN_TOP_PAD). */
@@ -2689,8 +2702,12 @@
             riverBoatInit = true;
             riverBoatDist = riverStartDist;
           }
-          /* One fixed boat scale for the whole journey: the boat never changes shape or size */
-          boatScale = clamp(Math.min(vw, vh * 1.6) / 900, 0.72, 1.02);
+          /* One fixed boat scale for the whole journey: the boat never changes shape or size.
+             Size it so the hull and the full oar span fit inside the stream at its narrowest:
+             the stream is at least riverW * 0.5 * 0.915 wide on each side, and the boat is
+             about 75 drawing units from its centre line to an oar blade tip. */
+          const riverMinHalf = riverW * 0.5 * 0.915;
+          boatScale = clamp((riverMinHalf - 0.6) / 75.5, 0.16, 1.02);
 
           ocean.estuaryHalf = riverHalfAt(totalLength);
           ocean.channelHalf = ocean.estuaryHalf * 1.18 + 6;
@@ -4767,7 +4784,7 @@
         /* ---------- River frame update ---------- */
         function updateRiver(dt, t) {
           const vw = window.innerWidth;
-          const vh = window.innerHeight;
+          const vh = viewportHeight();
           const scrollY = window.scrollY || document.documentElement.scrollTop;
           const rawVel = (scrollY - prevScrollY) / Math.max(dt, 0.001);
           prevScrollY = scrollY;
@@ -5518,7 +5535,7 @@
 
         function updateOcean(dt, t) {
           const rect = oceanSection.getBoundingClientRect();
-          const vh = window.innerHeight;
+          const vh = viewportHeight();
           const visible = rect.top < vh + 140 && rect.bottom > -60;
           if (visible) resizeOcean();
           const w = ocean.w,
@@ -6459,7 +6476,7 @@
         function drawOceanBoat(t, dt) {
           const b = ocean.boat;
           if (!b.entered) return;
-          const vh = window.innerHeight;
+          const vh = viewportHeight();
           const dpr = boatCanvas._dpr || 1;
           bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           /* updateRiver already cleared the boat canvas this frame */
