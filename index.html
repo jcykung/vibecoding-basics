@@ -547,7 +547,7 @@
             <a
               href="#how-it-started"
               class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-emerald-800/80 transition"
-              ><span class="text-sky-300 font-mono text-xs">02</span> How Did It
+              ><span class="text-sky-300 font-mono text-xs">02</span> How Did I
               Start?</a
             >
           </li>
@@ -555,8 +555,8 @@
             <a
               href="#issues"
               class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-emerald-800/80 transition"
-              ><span class="text-sky-300 font-mono text-xs">03</span> Issues
-              &amp; Ethics</a
+              ><span class="text-sky-300 font-mono text-xs">03</span> Issues to
+              Consider</a
             >
           </li>
           <li>
@@ -571,16 +571,16 @@
             <a
               href="#workflow"
               class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-emerald-800/80 transition"
-              ><span class="text-sky-300 font-mono text-xs">05</span> The River
-              Flows</a
+              ><span class="text-sky-300 font-mono text-xs">05</span>The
+              Workflow</a
             >
           </li>
           <li>
             <a
               href="#next-steps"
               class="nav-link flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-emerald-800/80 transition"
-              ><span class="text-sky-300 font-mono text-xs">06</span> Next Steps
-              (Ocean)</a
+              ><span class="text-sky-300 font-mono text-xs">06</span> An Ocean
+              of Possibilities</a
             >
           </li>
         </ul>
@@ -962,9 +962,7 @@
               title="Jonathan's Apps showcase"
               class="block w-full h-[65vh] min-h-[420px] max-h-[560px] border-0 bg-white"
             ></iframe>
-            <p
-              class="bg-emerald-50/80 px-4 py-2 text-[11px] text-emerald-800"
-            >
+            <p class="bg-emerald-50/80 px-4 py-2 text-[11px] text-emerald-800">
               Scroll, tap or click inside the showcase to explore my apps.
             </p>
           </div>
@@ -1544,9 +1542,6 @@
                 class="rounded-full bg-sky-200/20 text-sky-100 px-3 py-1 text-xs font-semibold"
                 >Section 06 • The Ocean</span
               >
-              <span class="text-xs text-sky-200"
-                >From Attached Handout: Advanced Vibe Coding</span
-              >
             </div>
 
             <!-- EDITABLE SECTION 6 HEADING -->
@@ -1660,6 +1655,35 @@
               Start Freebuff → 5. Prompt web app → 6. Commit &amp; Push → 7.
               Test live URL → 8. Happy? → 9. Share!
             </p>
+          </div>
+
+          <!-- Section 6 attachment: Advanced Vibe Coding handout (PDF) -->
+          <div class="reveal reveal-right panel panel-slate p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="font-display text-lg font-semibold text-sky-200">
+                Handout: Advanced Vibe Coding
+              </h3>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <a
+                  href="assets/Vibe%20Coding%20Advanced.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-sky-300 hover:text-sky-100 hover:underline"
+                  >Open PDF ↗</a
+                >
+                <a
+                  href="assets/Vibe%20Coding%20Advanced.pdf"
+                  download="Vibe Coding Advanced.pdf"
+                  class="text-sky-300 hover:text-sky-100 hover:underline"
+                  >Download</a
+                >
+              </div>
+            </div>
+            <iframe
+              src="assets/Vibe%20Coding%20Advanced.pdf"
+              title="Vibe Coding Advanced PDF handout"
+              class="block w-full h-[420px] rounded-xl border border-sky-200/20 bg-white"
+            ></iframe>
           </div>
         </div>
       </section>
@@ -2465,6 +2489,9 @@
         let riverAmp = 0;
         let boatPhase = 0;
         let boatAngle = Math.PI / 2;
+        /* one smooth 0..1 turn value for the river boat (0 = downstream, 1 = upstream) */
+        let boatTurn = 0;
+        let riverSmoothVel = 0;
         let riverBoatDist = 0;
         let riverStartDist = 0;
         let riverBoatInit = false;
@@ -4785,15 +4812,22 @@
             riverBoatDist = clamp(riverBoatDist + step, 0, totalLength);
             const signedSpeed = step / Math.max(dt, 0.001);
 
-            if (signedSpeed < -30) riverBoatReversed = true;
-            else if (signedSpeed > 30) riverBoatReversed = false;
+            /* smooth the scroll-driven speed so quick taps and reversals do not flip the boat at once */
+            riverSmoothVel +=
+              (clamp(signedSpeed, -1200, 1200) - riverSmoothVel) *
+              (1 - Math.exp(-dt * 9));
+            /* wide dead band: the boat only turns after the motion clearly changes direction */
+            if (!riverBoatReversed && riverSmoothVel < -40)
+              riverBoatReversed = true;
+            else if (riverBoatReversed && riverSmoothVel > 24)
+              riverBoatReversed = false;
 
             const s = sampleRiver(riverBoatDist);
-            const targetAngle = s.a + (riverBoatReversed ? Math.PI : 0);
-            let da = targetAngle - boatAngle;
-            while (da > Math.PI) da -= Math.PI * 2;
-            while (da < -Math.PI) da += Math.PI * 2;
-            boatAngle += da * Math.min(1, dt * 5);
+            /* ease the single turn value toward its target, so a reversal mid-turn eases back
+               the same way instead of snapping through the shortest path */
+            const targetTurn = riverBoatReversed ? 1 : 0;
+            boatTurn += (targetTurn - boatTurn) * (1 - Math.exp(-dt * 3));
+            boatAngle = s.a + boatTurn * Math.PI;
 
             const cadence = 1.7 + Math.min(10, Math.abs(signedSpeed) * 0.011);
             boatPhase += cadence * dt;
@@ -5696,6 +5730,14 @@
                 riverBoatReversed = true;
                 boatAngle = b.heading;
                 boatPhase = b.rowPhase;
+                riverSmoothVel = 0;
+                /* keep the river turn value in line with the heading the boat had in the sea */
+                const s0 = sampleRiver(riverBoatDist);
+                boatTurn = clamp(
+                  0.5 - 0.5 * Math.cos(angleDiff(b.heading, s0.a)),
+                  0,
+                  1,
+                );
               }
             } else {
               /* floating: after the handoff the rower pulls a few more strokes to drift clear of the stream end,
