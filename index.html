@@ -452,6 +452,15 @@
         border: 1px solid rgba(20, 54, 40, 0.12);
         box-shadow: 0 8px 18px -12px rgba(20, 54, 40, 0.35);
         background: #f8fafc;
+        cursor: zoom-in;
+      }
+
+      /* Screenshot lightbox: opens a larger image in the middle of the screen */
+      #shot-lightbox {
+        display: none;
+      }
+      #shot-lightbox.is-open {
+        display: flex;
       }
 
       #ocean-canvas {
@@ -1282,9 +1291,9 @@
           <div
             class="reveal reveal-right panel panel-storm rounded-2xl px-5 py-4 text-sm text-slate-200 flex items-start gap-3"
           >
-            <span class="text-lg leading-none" aria-hidden="true">⛈️</span>
+            <span class="text-lg leading-none" aria-hidden="true">☀️</span>
             <p>
-              <strong class="text-white">The balanced path:</strong> use AI to
+              <strong class="text-white">The Path Forward:</strong> use AI to
               save time on routine work, keep the learning with the student, and
               talk openly about ethics, privacy, and cost.
             </p>
@@ -7593,6 +7602,89 @@
         buildRiverGeometry();
         updateRiver(0.016, performance.now() / 1000);
         requestAnimationFrame(frame);
+      })();
+    </script>
+
+    <!-- Screenshot lightbox: click any screenshot to open a larger copy -->
+    <div
+      id="shot-lightbox"
+      class="fixed inset-0 z-[9999] items-center justify-center bg-slate-950/90 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Enlarged screenshot"
+    >
+      <button
+        id="shot-lightbox-close"
+        type="button"
+        aria-label="Close screenshot"
+        class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 text-white text-2xl leading-none flex items-center justify-center hover:bg-white/25"
+      >
+        &times;
+      </button>
+      <figure class="max-w-full max-h-full flex flex-col items-center gap-2">
+        <img
+          id="shot-lightbox-img"
+          src=""
+          alt=""
+          class="max-w-full max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl bg-slate-100"
+        />
+        <figcaption
+          id="shot-lightbox-caption"
+          class="text-xs text-slate-200 text-center px-2"
+        ></figcaption>
+      </figure>
+    </div>
+
+    <script>
+      (function () {
+        const lightbox = document.getElementById("shot-lightbox");
+        const lightboxImg = document.getElementById("shot-lightbox-img");
+        const lightboxCaption = document.getElementById(
+          "shot-lightbox-caption",
+        );
+        const closeBtn = document.getElementById("shot-lightbox-close");
+        if (!lightbox || !lightboxImg) return;
+        let lastFocus = null;
+
+        function openLightbox(img) {
+          lastFocus = img;
+          lightboxImg.src = img.currentSrc || img.src;
+          lightboxImg.alt = img.alt || "";
+          lightboxCaption.textContent = img.alt || "";
+          lightbox.classList.add("is-open");
+          document.body.style.overflow = "hidden";
+          closeBtn.focus();
+        }
+
+        function closeLightbox() {
+          if (!lightbox.classList.contains("is-open")) return;
+          lightbox.classList.remove("is-open");
+          document.body.style.overflow = "";
+          lightboxImg.src = "";
+          if (lastFocus && lastFocus.focus) lastFocus.focus();
+        }
+
+        const shots = document.querySelectorAll("img.shot");
+        shots.forEach((img) => {
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.setAttribute("aria-label", "Enlarge screenshot: " + img.alt);
+          img.addEventListener("click", () => openLightbox(img));
+          img.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openLightbox(img);
+            }
+          });
+        });
+
+        closeBtn.addEventListener("click", closeLightbox);
+        lightbox.addEventListener("click", (e) => {
+          if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeLightbox();
+        });
       })();
     </script>
 
