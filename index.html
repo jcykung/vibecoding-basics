@@ -458,6 +458,16 @@
         font-size: 11px;
         line-height: 1.45;
       }
+      /* The three extra subject prompts only show where all eight tiles fit
+         inside the standard slide height, so the deck never grows for them */
+      .prompt-extra {
+        display: none;
+      }
+      @media (min-width: 1240px), (min-width: 640px) and (max-width: 900px) {
+        .prompt-extra {
+          display: block;
+        }
+      }
 
       /* Screenshot frames */
       .shot {
@@ -492,19 +502,6 @@
         max-width: 100%;
         margin-left: auto;
         margin-right: auto;
-      }
-
-      /* Workflow: stack the step deck under the header card so the steps use
-         the full width instead of the narrow right-hand column */
-      #workflow {
-        grid-template-columns: minmax(0, 1fr);
-      }
-      #workflow .col-left,
-      #workflow .col-right {
-        grid-column: 1;
-        justify-self: center;
-        width: 100%;
-        max-width: 1040px;
       }
 
       /* Workflow slides are flex columns. The tips box drops down with a clear
@@ -1574,11 +1571,11 @@
             </h2>
             <p class="text-sm text-emerald-950/80 mt-2">
               Use the tabs or the buttons to move through the four steps. The
-              slide changes below.
+              slide changes on the right.
             </p>
 
-            <!-- Slide Tabs -->
-            <div class="flex flex-wrap gap-2 mt-5">
+            <!-- Slide Tabs (stacked vertically) -->
+            <div class="flex flex-col items-start gap-2 mt-5">
               <button
                 type="button"
                 data-slide="0"
@@ -1709,7 +1706,7 @@
                   it and open Gemini Canvas.
                 </p>
                 <!-- EDITABLE PROMPT EXAMPLES: Customize any subject prompt below -->
-                                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-3 text-xs">
+                                  <div class="grid sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
@@ -1812,7 +1809,7 @@
                   </button>
                   <button
                     type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML fraction bar builder for Grade 6 Math. Students split bars into equal parts and compare fractions."
                   >
                     <span class="flex items-baseline justify-between gap-2 mb-1">
@@ -1832,7 +1829,7 @@
                   </button>
                   <button
                     type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML colour mixing lab for Grade 8 Art. Students mix two colours, see the result, and save the palette."
                   >
                     <span class="flex items-baseline justify-between gap-2 mb-1">
@@ -1852,7 +1849,7 @@
                   </button>
                   <button
                     type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML rhythm maker for Grade 7 Music. Students place notes on four beats, then play the pattern back."
                   >
                     <span class="flex items-baseline justify-between gap-2 mb-1">
