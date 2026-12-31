@@ -443,6 +443,22 @@
         border-color: rgba(125, 211, 252, 0.16);
       }
 
+      /* Compact prompt example tiles and tips tiles in the workflow deck */
+      .prompt-tile {
+        padding: 0.45rem 0.62rem;
+      }
+      .prompt-tile .prompt-text {
+        font-size: 10px;
+        line-height: 1.35;
+      }
+      .tips-tile {
+        padding: 0.55rem 0.75rem;
+      }
+      .tips-tile .tips-list {
+        font-size: 11px;
+        line-height: 1.45;
+      }
+
       /* Screenshot frames */
       .shot {
         display: block;
@@ -467,6 +483,15 @@
       .slide-deck > .is-hidden-slide {
         visibility: hidden;
         pointer-events: none;
+      }
+
+      /* Cap tall workflow images so the slide deck keeps one height */
+      .workflow-slide > img.shot {
+        max-height: 360px;
+        width: auto;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
       }
 
       /* Google Sites step slideshow inside Workflow Step 3 */
@@ -1624,28 +1649,20 @@
                   JavaScript inside. It previews cleanly and embeds without
                   build steps.
                 </p>
-                <div class="tile">
-                  <p class="font-bold text-emerald-950 text-sm mb-2">
+                <div class="tile tips-tile">
+                  <p class="font-bold text-emerald-950 text-xs mb-1">
                     Tips &amp; Tricks
                   </p>
                   <ul
-                    class="list-disc pl-5 space-y-1 text-xs text-emerald-900/90 leading-relaxed"
+                    class="tips-list list-disc pl-4 space-y-0.5 text-emerald-900/90"
                   >
                     <li>
-                      Sign in with your Deltalearns account. Your chats then
-                      stay in your school account.
+                      Sign in with your Deltalearns account so your chats stay
+                      in your school account.
                     </li>
                     <li>
                       Ask for <strong>standalone HTML</strong> every time. One
                       file is easy to copy and embed.
-                    </li>
-                    <li>
-                      Ask for one change at a time, then test the preview
-                      before the next change.
-                    </li>
-                    <li>
-                      If the preview is blank, paste the error message into
-                      Gemini and ask it to fix the code.
                     </li>
                     <li>
                       Use the <strong>Code</strong> tab when the app works. That
@@ -1656,7 +1673,7 @@
               </div>
 
               <!-- SLIDE 2 -->
-              <div class="workflow-slide is-hidden-slide space-y-4" data-index="1">
+              <div class="workflow-slide is-hidden-slide space-y-3 sm:space-y-4" data-index="1">
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
@@ -1665,162 +1682,109 @@
                 <p class="text-sm text-emerald-900/85">
                   Include <strong>subject area</strong>,
                   <strong>grade/age</strong>, <strong>learning goal</strong>,
-                  and <strong>standalone HTML</strong>. Click any example to
-                  copy it and open Gemini Canvas.
+                  and <strong>standalone HTML</strong>. Click a prompt to copy
+                  it and open Gemini Canvas.
                 </p>
                 <!-- EDITABLE PROMPT EXAMPLES: Customize any subject prompt below -->
-                <div class="grid sm:grid-cols-2 gap-3 text-xs">
+                <div class="grid sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML debate tracker for Grade 10 BC Socials on the Confederation proposals. Let students add a proposal, list arguments for and against, and give each side a score. Save the debate on the page and add a print button."
+                    data-prompt="Create a standalone HTML Confederation debate tracker for Grade 10 Socials. Students add points for and against, score each side, and print."
                   >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Socials</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML debate tracker for Grade 10 BC
-                      Socials on the Confederation proposals. Let students add
-                      a proposal, list arguments for and against, and give each
-                      side a score. Save the debate on the page and add a print
-                      button.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >Socials</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML Confederation debate tracker
+                      for Grade 10 Socials. Students add points for and
+                      against, score each side, and print.”</span
                     >
                   </button>
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML thesis and evidence builder for Grade 9 English. Students type a thesis, add three pieces of evidence with quotes and page numbers, and download their notes as a text file."
+                    data-prompt="Create a standalone HTML thesis builder for Grade 9 English. Students write a thesis, add three quotes with pages, and download their notes."
                   >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >English</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML thesis and evidence builder for
-                      Grade 9 English. Students type a thesis, add three pieces
-                      of evidence with quotes and page numbers, and download
-                      their notes as a text file.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >English</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML thesis builder for Grade 9
+                      English. Students write a thesis, add three quotes with
+                      pages, and download their notes.”</span
                     >
                   </button>
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML circuit and Ohm's law simulator for Grade 8 Science. Students change the voltage and the resistance, see the current change on a meter, and check a worked example."
+                    data-prompt="Create a standalone HTML Ohm's law simulator for Grade 8 Science. Students change voltage and resistance, and watch the current meter move."
                   >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Science</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML circuit and Ohm’s law simulator
-                      for Grade 8 Science. Students change the voltage and the
-                      resistance, see the current change on a meter, and check
-                      a worked example.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >Science</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML Ohm’s law simulator for Grade 8
+                      Science. Students change voltage and resistance, and
+                      watch the current meter move.”</span
                     >
                   </button>
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML fraction practice app for Grade 7 Math. It gives random addition and subtraction questions, shows a number line hint, and explains each answer."
+                    data-prompt="Create a standalone HTML station timer for Grade 10 PE. Teachers add stations and groups, then the app shows the rotation and timer."
                   >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Math</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML fraction practice app for Grade
-                      7 Math. It gives random addition and subtraction
-                      questions, shows a number line hint, and explains each
-                      answer.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >PE</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML station timer for Grade 10 PE.
+                      Teachers add stations and groups, then the app shows the
+                      rotation and timer.”</span
                     >
                   </button>
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML warm-up station timer and rotation generator for Grade 10 Physical Education. The teacher enters the stations and group sizes, then the app shows the rotation order and a countdown timer for each station."
+                    data-prompt="Create a standalone HTML verb flashcard app for Grade 9 Core French. Students flip cards, check their answer, and track how many they got right."
                   >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Physical Education</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML warm-up station timer and
-                      rotation generator for Grade 10 Physical Education. The
-                      teacher enters the stations and group sizes, then the app
-                      shows the rotation order and a countdown timer for each
-                      station.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML verb conjugation practice app for Core French Grade 8 to 10. It gives random present-tense questions, checks the answer, and shows the correct form with a short example sentence. Do not use audio."
-                  >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Languages (French)</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML verb conjugation practice app for
-                      Core French Grade 8 to 10. It gives random present-tense
-                      questions, checks the answer, and shows the correct form
-                      with a short example sentence. Do not use audio.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML colour theory flashcard app for Grade 9 Art. It shows a colour scheme question, shows the answer when the student clicks, and keeps track of how many cards the student got right."
-                  >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >Art</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML colour theory flashcard app for
-                      Grade 9 Art. It shows a colour scheme question, shows the
-                      answer when the student clicks, and keeps track of how
-                      many cards the student got right.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
-                    >
-                  </button>
-                  <button
-                    type="button"
-                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML project planner for Grade 10 ADST. Students add tasks with due dates, mark tasks as done, and see their progress on a simple bar."
-                  >
-                    <span class="block font-bold text-emerald-950 mb-1"
-                      >ADST</span
-                    >
-                    <span class="block font-mono text-emerald-900 leading-relaxed"
-                      >“Create a standalone HTML project planner for Grade 10
-                      ADST. Students add tasks with due dates, mark tasks as
-                      done, and see their progress on a simple bar.”</span
-                    >
-                    <span
-                      class="block mt-2 text-[10px] font-semibold uppercase tracking-wide text-emerald-700/80"
-                      >Click to copy</span
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >French</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML verb flashcard app for Grade 9
+                      Core French. Students flip cards, check their answer, and
+                      track how many they got right.”</span
                     >
                   </button>
                 </div>
@@ -1828,34 +1792,8 @@
                   id="prompt-status"
                   role="status"
                   aria-live="polite"
-                  class="text-xs font-semibold text-emerald-800 min-h-[1rem]"
+                  class="text-xs font-semibold text-emerald-800 min-h-0 sm:min-h-[1rem]"
                 ></p>
-                <div class="tile">
-                  <p class="font-bold text-emerald-950 text-sm mb-2">
-                    Tips &amp; Tricks
-                  </p>
-                  <ul
-                    class="list-disc pl-5 space-y-1 text-xs text-emerald-900/90 leading-relaxed"
-                  >
-                    <li>
-                      Change the grade, subject, and topic so the prompt fits
-                      your class.
-                    </li>
-                    <li>
-                      Keep the words <strong>standalone HTML</strong> in every
-                      prompt. Then the app is one file.
-                    </li>
-                    <li>
-                      Ask for <strong>one screen</strong> and a
-                      <strong>reset button</strong> first. Add more features
-                      after that.
-                    </li>
-                    <li>
-                      If Gemini stops in the middle, type
-                      <strong>continue</strong> and send it.
-                    </li>
-                  </ul>
-                </div>
               </div>
 
               <!-- SLIDE 3 -->
@@ -2079,37 +2017,6 @@
                   >
                   backup folder.
                 </p>
-                <div class="tile">
-                  <p class="font-bold text-emerald-950 text-sm mb-2">
-                    Tips &amp; Tricks
-                  </p>
-                  <ul
-                    class="list-disc pl-5 space-y-1 text-xs text-emerald-900/90 leading-relaxed"
-                  >
-                    <li>
-                      Click <strong>Publish</strong>, then open the live link to
-                      test the page before you share it.
-                    </li>
-                    <li>
-                      Name each page after the app, for example “Grade 10
-                      Confederation App”, so students can find it.
-                    </li>
-                    <li>
-                      To change the app later, get new code from Gemini. Open
-                      the embed again and paste the new code in place of the
-                      old code.
-                    </li>
-                    <li>
-                      If the embed area looks empty, check that you pasted the
-                      whole code and clicked <strong>Insert</strong>. Then
-                      publish the page.
-                    </li>
-                    <li>
-                      Open the page on a phone. Check that the app fits the
-                      screen and that all buttons work.
-                    </li>
-                  </ul>
-                </div>
               </div>
 
               <!-- SLIDE 4 -->
@@ -2143,32 +2050,24 @@
                   <strong>Google Classroom</strong> class—for example, in an
                   assignment, an announcement, or class materials.
                 </p>
-                <div class="tile">
-                  <p class="font-bold text-emerald-950 text-sm mb-2">
+                <div class="tile tips-tile">
+                  <p class="font-bold text-emerald-950 text-xs mb-1">
                     Tips &amp; Tricks
                   </p>
                   <ul
-                    class="list-disc pl-5 space-y-1 text-xs text-emerald-900/90 leading-relaxed"
+                    class="tips-list list-disc pl-4 space-y-0.5 text-emerald-900/90"
                   >
                     <li>
                       Copy the link to the app page, not the top page of the
                       site.
                     </li>
                     <li>
-                      Open the link in a private window. That shows you what
-                      students see.
-                    </li>
-                    <li>
                       Check the sharing setting: Deltalearns only, or anyone
                       with the link.
                     </li>
                     <li>
-                      Publish the site again after an edit. Students then see
-                      the new version.
-                    </li>
-                    <li>
-                      Ask students to try the link on a phone and on a laptop.
-                      The app scrolls inside the page.
+                      Publish the site again after an edit, so students see the
+                      new version.
                     </li>
                   </ul>
                 </div>
