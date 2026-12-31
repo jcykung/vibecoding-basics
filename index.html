@@ -455,6 +455,20 @@
         cursor: zoom-in;
       }
 
+      /* Slide decks: every slide sits in the same grid cell, so the deck is
+         always as tall as the tallest slide and the page does not jump. */
+      .slide-deck {
+        display: grid;
+      }
+      .slide-deck > * {
+        grid-area: 1 / 1;
+        min-width: 0;
+      }
+      .slide-deck > .is-hidden-slide {
+        visibility: hidden;
+        pointer-events: none;
+      }
+
       /* Google Sites step slideshow inside Workflow Step 3 */
       .sites-step-frame {
         display: flex;
@@ -1576,7 +1590,7 @@
           <div class="reveal reveal-right panel p-4 sm:p-6">
             <!-- Slide Viewport -->
             <div
-              class="relative rounded-2xl bg-white/80 border border-emerald-900/15 p-4 sm:p-6 min-h-[360px]"
+              class="slide-deck relative rounded-2xl bg-white/80 border border-emerald-900/15 p-4 sm:p-6 min-h-[360px]"
             >
               <!-- SLIDE 1 -->
               <div class="workflow-slide space-y-4" data-index="0">
@@ -1612,7 +1626,7 @@
               </div>
 
               <!-- SLIDE 2 -->
-              <div class="workflow-slide hidden space-y-4" data-index="1">
+              <div class="workflow-slide is-hidden-slide space-y-4" data-index="1">
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
@@ -1668,7 +1682,7 @@
               </div>
 
               <!-- SLIDE 3 -->
-              <div class="workflow-slide hidden space-y-4" data-index="2">
+              <div class="workflow-slide is-hidden-slide space-y-4" data-index="2">
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
@@ -1681,6 +1695,7 @@
 
                 <!-- Google Sites step slideshow -->
                 <div id="sites-steps">
+                  <div class="slide-deck">
                   <!-- Step 1: Pages tab -->
                   <div class="sites-step-slide space-y-3" data-step="0">
                     <div class="sites-step-frame">
@@ -1702,7 +1717,7 @@
                   </div>
 
                   <!-- Step 2: + button -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="1">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="1">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step2-plus.png"
@@ -1722,7 +1737,7 @@
                   </div>
 
                   <!-- Step 3: Full page embed menu -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="2">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="2">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step3-menu.png"
@@ -1741,7 +1756,7 @@
                   </div>
 
                   <!-- Step 4: New full page embed name -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="3">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="3">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step4-name.png"
@@ -1761,7 +1776,7 @@
                   </div>
 
                   <!-- Step 5: Add embed button -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="4">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="4">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step5-add-embed.png"
@@ -1780,7 +1795,7 @@
                   </div>
 
                   <!-- Step 6: Copy the code from Gemini -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="5">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="5">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step6-gemini-code.png"
@@ -1801,7 +1816,7 @@
                   </div>
 
                   <!-- Step 7: Paste the code and click Next -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="6">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="6">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step7-paste.png"
@@ -1822,7 +1837,7 @@
                   </div>
 
                   <!-- Step 8: Preview and Insert -->
-                  <div class="sites-step-slide hidden space-y-3" data-step="7">
+                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="7">
                     <div class="sites-step-frame">
                       <img
                         src="assets/sites-step8-insert.png"
@@ -1838,6 +1853,8 @@
                       <strong>Step 8:</strong> Check the preview, then click
                       <strong>Insert</strong>. The app now fills the page.
                     </p>
+                  </div>
+
                   </div>
 
                   <!-- Slideshow controls -->
@@ -1888,7 +1905,7 @@
               </div>
 
               <!-- SLIDE 4 -->
-              <div class="workflow-slide hidden space-y-4" data-index="3">
+              <div class="workflow-slide is-hidden-slide space-y-4" data-index="3">
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
@@ -2331,7 +2348,7 @@
         function showSlide(index) {
           currentSlide = (index + slides.length) % slides.length;
           slides.forEach((s, i) =>
-            s.classList.toggle("hidden", i !== currentSlide),
+            s.classList.toggle("is-hidden-slide", i !== currentSlide),
           );
           tabs.forEach((t, i) => {
             const active = i === currentSlide;
@@ -2370,7 +2387,7 @@
           sitesStepIndex =
             (index + sitesStepSlides.length) % sitesStepSlides.length;
           sitesStepSlides.forEach((s, i) =>
-            s.classList.toggle("hidden", i !== sitesStepIndex),
+            s.classList.toggle("is-hidden-slide", i !== sitesStepIndex),
           );
           sitesStepTabs.forEach((t, i) => {
             const active = i === sitesStepIndex;
@@ -7874,7 +7891,7 @@
           id="shot-lightbox-img"
           src=""
           alt=""
-          class="max-w-full max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl bg-slate-100"
+          class="max-w-full max-h-[82vh] w-auto h-auto object-contain rounded-xl"
         />
         <figcaption
           id="shot-lightbox-caption"
