@@ -494,6 +494,29 @@
         margin-right: auto;
       }
 
+      /* Workflow: stack the step deck under the header card so the steps use
+         the full width instead of the narrow right-hand column */
+      #workflow {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #workflow .col-left,
+      #workflow .col-right {
+        grid-column: 1;
+        justify-self: center;
+        width: 100%;
+        max-width: 1040px;
+      }
+
+      /* Workflow slides are flex columns. The tips box drops down with a clear
+         gap below the text, so no blank space is left under the box */
+      .workflow-slide {
+        display: flex;
+        flex-direction: column;
+      }
+      #workflow .workflow-slide > .tips-tile {
+        margin-top: 1.75rem;
+      }
+
       /* Google Sites step slideshow inside Workflow Step 3 */
       .sites-step-frame {
         display: flex;
@@ -1551,7 +1574,7 @@
             </h2>
             <p class="text-sm text-emerald-950/80 mt-2">
               Use the tabs or the buttons to move through the four steps. The
-              slide changes on the right.
+              slide changes below.
             </p>
 
             <!-- Slide Tabs -->
@@ -1686,7 +1709,7 @@
                   it and open Gemini Canvas.
                 </p>
                 <!-- EDITABLE PROMPT EXAMPLES: Customize any subject prompt below -->
-                <div class="grid sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
+                                  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-3 text-xs">
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
@@ -1730,7 +1753,7 @@
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
-                    data-prompt="Create a standalone HTML Ohm's law simulator for Grade 8 Science. Students change voltage and resistance, and watch the current meter move."
+                    data-prompt="Create a standalone HTML Ohm’s law simulator for Grade 8 Science. Students change voltage and resistance, and watch the current meter move."
                   >
                     <span class="flex items-baseline justify-between gap-2 mb-1">
                       <span class="font-bold text-emerald-950 text-[11px]"
@@ -1785,6 +1808,66 @@
                       >“Create a standalone HTML verb flashcard app for Grade 9
                       Core French. Students flip cards, check their answer, and
                       track how many they got right.”</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    data-prompt="Create a standalone HTML fraction bar builder for Grade 6 Math. Students split bars into equal parts and compare fractions."
+                  >
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >Math</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML fraction bar builder for Grade
+                      6 Math. Students split bars into equal parts and compare
+                      fractions.”</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    data-prompt="Create a standalone HTML colour mixing lab for Grade 8 Art. Students mix two colours, see the result, and save the palette."
+                  >
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >Art</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML colour mixing lab for Grade 8
+                      Art. Students mix two colours, see the result, and save
+                      the palette.”</span
+                    >
+                  </button>
+                  <button
+                    type="button"
+                    class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
+                    data-prompt="Create a standalone HTML rhythm maker for Grade 7 Music. Students place notes on four beats, then play the pattern back."
+                  >
+                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                      <span class="font-bold text-emerald-950 text-[11px]"
+                        >Music</span
+                      >
+                      <span
+                        class="text-[9px] font-semibold uppercase tracking-wide text-emerald-700/80 shrink-0"
+                        >Copy</span
+                      >
+                    </span>
+                    <span class="prompt-text block font-mono text-emerald-900"
+                      >“Create a standalone HTML rhythm maker for Grade 7 Music.
+                      Students place notes on four beats, then play the pattern
+                      back.”</span
                     >
                   </button>
                 </div>
