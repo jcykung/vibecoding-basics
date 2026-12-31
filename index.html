@@ -443,7 +443,7 @@
         border-color: rgba(125, 211, 252, 0.16);
       }
 
-      /* Real screenshot frames */
+      /* Screenshot frames */
       .shot {
         display: block;
         width: 100%;
@@ -1362,13 +1362,14 @@
 
           <!-- Tool 2 -->
           <article class="reveal reveal-left panel p-5 flex flex-col">
-            <!-- Real screenshot: Google Drive home view (Google Workspace Updates blog) -->
+            <!-- Mock screenshot: Google Drive home view with a backup folder -->
             <img
               src="assets/shot-google-drive.jpg"
               class="shot mb-3"
-              alt="Real Google Drive home screen with the folder and file list"
-              width="800"
-              height="489"
+              alt="Google Drive home screen with the Vibe Coding Backups folder and dated HTML files"
+              data-caption="Google Drive is where you save dated backup copies of each HTML file, so you can always go back to an earlier version."
+              width="1600"
+              height="1000"
               loading="lazy"
             />
             <h3 class="font-display text-lg font-semibold text-emerald-950">
@@ -1398,13 +1399,14 @@
         <div class="col-right flex flex-col gap-4">
           <!-- Tool 1 -->
           <article class="reveal reveal-right panel p-5 flex flex-col">
-            <!-- Real screenshot: Gemini Canvas (Google Workspace Updates blog) -->
+            <!-- Mock screenshot: Gemini Canvas split view with chat and app preview -->
             <img
               src="assets/shot-gemini-canvas.jpg"
               class="shot mb-3"
-              alt="Real Gemini Canvas: a Gemini chat on the left and a Canvas document on the right"
-              width="900"
-              height="506"
+              alt="Gemini Canvas with the chat on the left and a preview of the debate tracker app on the right"
+              data-caption="Gemini Canvas is where you write the prompt, ask for changes, and see the app preview with no install or setup."
+              width="1600"
+              height="900"
               loading="lazy"
             />
             <h3 class="font-display text-lg font-semibold text-emerald-950">
@@ -1431,13 +1433,14 @@
 
           <!-- Tool 3 -->
           <article class="reveal reveal-right panel p-5 flex flex-col">
-            <!-- Real screenshot: Google Sites editor (Google Workspace Updates blog) -->
+            <!-- Mock screenshot: Google Sites editor with the Embed code dialog -->
             <img
               src="assets/shot-google-sites.png"
               class="shot mb-3"
-              alt="Real Google Sites editor with the Insert panel on Embed and a full-page embed placeholder"
-              width="512"
-              height="247"
+              alt="Google Sites editor with the Insert panel on Embed and the Embed code dialog"
+              data-caption="Google Sites is where you host the finished app on a full page and publish the link for students."
+              width="1600"
+              height="1000"
               loading="lazy"
             />
             <h3 class="font-display text-lg font-semibold text-emerald-950">
@@ -1556,13 +1559,14 @@
             >
               <!-- SLIDE 1 -->
               <div class="workflow-slide space-y-4" data-index="0">
-                <!-- Real screenshot: Gemini prompt bar with the Canvas button (Google Workspace Updates blog) -->
+                <!-- Mock screenshot: Gemini prompt bar with the Canvas button highlighted -->
                 <img
                   src="assets/shot-gemini-canvas-button.jpg"
                   class="shot"
-                  alt="Real Gemini prompt bar with the Canvas button highlighted and the tooltip Create Docs and Code"
-                  width="863"
-                  height="172"
+                  alt="Gemini prompt bar with the Canvas button highlighted"
+                  data-caption="Step 1: Open the tools row in Gemini and select Canvas. Canvas lets Gemini write, preview, and fix the app code."
+                  width="1600"
+                  height="320"
                   loading="lazy"
                 />
                 <h3
@@ -1649,13 +1653,14 @@
                 >
                   Step 3: Download HTML → Drive Backup → Full-Page Site Embed
                 </h3>
-                <!-- Real screenshot: Google Sites editor, full-page embed (Google Workspace Updates blog) -->
+                <!-- Mock screenshot: Google Sites editor with the Embed code dialog -->
                 <img
                   src="assets/shot-google-sites.png"
                   class="shot"
-                  alt="Real Google Sites editor: the Insert panel highlights Embed and the page shows the full-page embed box"
-                  width="512"
-                  height="247"
+                  alt="Google Sites editor with the Insert panel on Embed and the Embed code dialog"
+                  data-caption="Step 3: In Google Sites, click Insert, then Embed, then Embed code. Paste the full HTML file and choose the full-page layout."
+                  width="1600"
+                  height="1000"
                   loading="lazy"
                 />
                 <ol
@@ -1695,13 +1700,14 @@
                 >
                   Step 4: Publish &amp; Share the Exact Page Link
                 </h3>
-                <!-- Real screenshot: Google Classroom Classwork tab (Google for Education) -->
+                <!-- Mock screenshot: Google Classroom Classwork tab with the Create button marked -->
                 <img
                   src="assets/shot-google-classroom.jpg"
                   class="shot"
-                  alt="Real Google Classroom Classwork tab with the Create button and Share classwork"
-                  width="900"
-                  height="643"
+                  alt="Google Classroom Classwork tab with the Create button marked and an assignment that holds the published page link"
+                  data-caption="Step 4: In Google Classroom, click Create and post the published page link in an assignment, an announcement, or class materials."
+                  width="1600"
+                  height="1000"
                   loading="lazy"
                 />
                 <p class="text-sm text-emerald-950/90 leading-relaxed">
@@ -7648,9 +7654,10 @@
 
         function openLightbox(img) {
           lastFocus = img;
+          const caption = img.dataset.caption || img.alt || "";
           lightboxImg.src = img.currentSrc || img.src;
-          lightboxImg.alt = img.alt || "";
-          lightboxCaption.textContent = img.alt || "";
+          lightboxImg.alt = caption;
+          lightboxCaption.textContent = caption;
           lightbox.classList.add("is-open");
           document.body.style.overflow = "hidden";
           closeBtn.focus();
@@ -7668,7 +7675,10 @@
         shots.forEach((img) => {
           img.tabIndex = 0;
           img.setAttribute("role", "button");
-          img.setAttribute("aria-label", "Enlarge screenshot: " + img.alt);
+          img.setAttribute(
+            "aria-label",
+            "Enlarge screenshot: " + (img.dataset.caption || img.alt || ""),
+          );
           img.addEventListener("click", () => openLightbox(img));
           img.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
