@@ -930,7 +930,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Delview Secondary</a
+                  ><strong>Delview Secondary</strong></a
                 >
               </li>
               <li>
@@ -941,7 +941,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Innovation 10</a
+                  ><strong>Innovation 10</strong></a
                 >
               </li>
 
@@ -952,7 +952,7 @@
                   target="_blank"
                   rel="noopener noreferrer"
                   class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Member</a
+                  ><strong>Member</strong></a
                 >
               </li>
               <li>
@@ -1009,9 +1009,41 @@
                 class="underline text-sky-700 font-medium hover:text-sky-900"
                 ><strong>Claude AI</strong></a
               >
-              to quickly generate a dashboard—and since then, I’ve started
-              teacher collaboration groups to help colleagues build their own
-              tools. Explore more in the live app showcase below.
+              to quickly generate a dashboard—and since then, I’ve built Chrome
+              extensions to fix annoyances in
+              <a
+                href="https://chromewebstore.google.com/detail/better-myed/jmobolmgeanonnnfndmjgmldknologla?hl=en-US&authuser=0"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-sky-700 font-medium hover:text-sky-900"
+                ><strong>MyEd</strong></a
+              >,
+              <a
+                href="https://chromewebstore.google.com/detail/teams++/nnmkoogdbebibmdcnaimbfiaialpflma"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-sky-700 font-medium hover:text-sky-900"
+                ><strong>Teams</strong></a
+              >, and
+              <a
+                href="https://chromewebstore.google.com/detail/classroom++/pljocgodmhickjlpgedellbenbcpgpne"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-sky-700 font-medium hover:text-sky-900"
+                ><strong>Google Classroom</strong></a
+              >, an app to create groups and seating plans (<a
+                href="https://teammakerapp.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-sky-700 font-medium hover:text-sky-900"
+                ><strong>Team Maker</strong></a
+              >), a map quiz and tool for printing nicely formatted maps (<a
+                href="https://knowthyworld.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline text-sky-700 font-medium hover:text-sky-900"
+                ><strong>Know Thy World</strong></a
+              >), and many more! Explore more in my app showcase on the right.
             </p>
           </div>
 
@@ -7237,6 +7269,7 @@
         }
 
         function tryResumeAudio(force) {
+          if (!audioOn) return;
           if (!audioCtx || audioCtx.state === "closed") return;
           if (audioCtx.state === "running") {
             resumePending = false;
@@ -7324,13 +7357,17 @@
         window.addEventListener("focus", () => unlockAudio());
         window.addEventListener("pageshow", () => unlockAudio());
 
-        /* Try to play at the very start (works when the browser allows autoplay); otherwise the first tap, click, key or wheel starts it. */
-        ensureAudio();
-        refreshSoundUI();
-        if (audioCtx && audioCtx.state === "running") {
-          markAudioReady();
+        /* Try to play at the very start (works when the browser allows autoplay); otherwise the first tap, click, key or wheel starts it. Keep quiet when the saved preference is off. */
+        if (audioOn) {
+          ensureAudio();
+          refreshSoundUI();
+          if (audioCtx && audioCtx.state === "running") {
+            markAudioReady();
+          } else {
+            tryResumeAudio(true);
+          }
         } else {
-          tryResumeAudio(true);
+          refreshSoundUI();
         }
         window.addEventListener("load", () => {
           if (audioOn) tryResumeAudio();
