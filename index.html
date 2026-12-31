@@ -45,11 +45,15 @@
           sans-serif;
         background-color: var(--parchment);
         color: var(--forest-deep);
+        /* clip (not hidden) keeps horizontal overflow out of the page without making
+           the body a scroll box, so the sticky river layer can stick to the screen */
         overflow-x: hidden;
+        overflow-x: clip;
       }
 
       body {
         overflow-x: hidden;
+        overflow-x: clip;
         -webkit-font-smoothing: antialiased;
       }
 
@@ -249,14 +253,40 @@
         z-index: 0;
       }
 
-      /* River water is drawn in JS on this fixed canvas (above the dry bed, below the boat) */
-      #river-canvas {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        pointer-events: none;
+      /* River water and rowboat live on a sticky layer in the page, not on a fixed layer.
+         iOS Safari clips fixed elements to the strip between its status bar and URL bar,
+         but page content scrolls under them. The layer bleeds 128px past the screen edges,
+         so the water still covers the screen when the sticky box is pushed at the page end. */
+      #river-stage {
+        --river-bleed: 128px;
+        position: absolute;
+        top: calc(-1 * var(--river-bleed));
+        right: 0;
+        bottom: 0;
+        left: 0;
         z-index: 16;
+        overflow: clip;
+        pointer-events: none;
+      }
+      #river-sticky {
+        position: sticky;
+        top: calc(-1 * var(--river-bleed));
+        width: 100%;
+        height: calc(100vh + 2 * var(--river-bleed));
+        height: calc(100lvh + 2 * var(--river-bleed));
+        pointer-events: none;
+      }
+      #river-canvas,
+      #boat-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #boat-canvas {
+        z-index: 1;
       }
 
       /* Two-column trail: all boxes stay on the two banks, the stream runs between them */
@@ -443,14 +473,14 @@
         />
       </svg>
     </div>
-    <canvas id="river-canvas" aria-hidden="true"></canvas>
-
-    <!-- Rowboat rendered on a fixed canvas (same rig is reused in the ocean) -->
-    <canvas
-      id="boat-canvas"
-      class="pointer-events-none fixed inset-0 z-[17]"
-      aria-hidden="true"
-    ></canvas>
+    <!-- River water + rowboat on a screen-sized sticky layer inside the page (not fixed),
+         so iOS Safari draws them under its bars like the rest of the page -->
+    <div id="river-stage" aria-hidden="true">
+      <div id="river-sticky">
+        <canvas id="river-canvas" aria-hidden="true"></canvas>
+        <canvas id="boat-canvas" aria-hidden="true"></canvas>
+      </div>
+    </div>
 
     <!-- Storm clouds (behind content) + tint + rain (in front of content) -->
     <canvas
@@ -855,7 +885,8 @@
                 >
               </li>
               <li>
-                📚 <strong>Courses:</strong> Sci 8/10, InfoTech, Eng, Inno 10
+                📚 <strong>Courses:</strong> Sci 8/10, InfoTech, Eng, Innovation
+                10
               </li>
               <li>
                 💻 <strong>Roots:</strong>
@@ -2490,6 +2521,11 @@
          SHORE_BASE is the local y of the river mouth line inside the ocean canvas. */
         const OCEAN_TOP_PAD = 120;
         const SHORE_BASE = OCEAN_TOP_PAD;
+        /* The river/boat canvases are 128px taller than the screen on each side (see #river-stage) */
+        const RIVER_BLEED_PX = 128;
+        function riverCanvasHeight() {
+          return viewportHeight() + RIVER_BLEED_PX * 2;
+        }
 
         let totalLength = 1;
         let riverSamples = [];
@@ -2594,7 +2630,7 @@
         function resizeRiverCanvas() {
           const dpr = canvasDpr();
           const vw = window.innerWidth,
-            vh = viewportHeight();
+            vh = riverCanvasHeight();
           if (
             riverDpr === dpr &&
             riverCanvas.width === Math.round(vw * dpr) &&
@@ -2609,7 +2645,7 @@
         }
         function resizeBoatCanvas() {
           const dpr = canvasDpr();
-          const vh = viewportHeight();
+          const vh = riverCanvasHeight();
           boatCanvas.width = Math.round(window.innerWidth * dpr);
           boatCanvas.height = Math.round(vh * dpr);
           boatCanvas.style.width = window.innerWidth + "px";
@@ -3890,15 +3926,19 @@
         function renderRiver(t, dt, scrollY, vh) {
           const ctx = rvctx;
           const vw = window.innerWidth;
+          const ch = riverCanvasHeight();
+          /* The canvas is a sticky layer that sits 128px above the screen top (and can shift
+             up at the page end): read where it is on screen and draw in screen coordinates. */
+          const canvasTop = riverCanvas.getBoundingClientRect().top;
           ctx.setTransform(riverDpr, 0, 0, riverDpr, 0, 0);
-          ctx.clearRect(0, 0, vw, vh);
+          ctx.clearRect(0, 0, vw, ch);
           const n = riverSamples.length;
           if (n < 2) return;
 
           let i0 = -1,
             i1 = -1;
-          const topY = scrollY - 140,
-            botY = scrollY + vh + 140;
+          const topY = scrollY + canvasTop - 140,
+            botY = scrollY + canvasTop + ch + 140;
           for (let i = 0; i < n; i++) {
             const sy = riverSamples[i].y;
             if (sy < topY) continue;
@@ -3916,6 +3956,7 @@
           const yTop = topSample.y - scrollY,
             yBot = botSample.y - scrollY;
           ctx.save();
+          ctx.translate(0, -canvasTop); /* screen y -> canvas y */
 
           /* Water body with a gradient that follows the river: shallow source -> deep middle -> clear, light estuary */
           const pA = topSample.d / totalLength;
@@ -4811,8 +4852,10 @@
 
           /* Boat on the river */
           const dpr = boatCanvas._dpr || 1;
+          const boatH = riverCanvasHeight();
+          const boatTop = boatCanvas.getBoundingClientRect().top;
           bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          bctx.clearRect(0, 0, vw, vh);
+          bctx.clearRect(0, 0, vw, boatH);
 
           const b = ocean.boat;
           const threshold = mouthY - vh * 0.52 - 1;
@@ -4850,12 +4893,12 @@
             boatPhase += cadence * dt;
 
             const bx = s.x;
-            const by = s.y - scrollY;
+            const by = s.y - scrollY - boatTop;
             const bobY =
               (Math.sin(t * 2.1) * 1.6 + Math.sin(t * 3.4 + 1) * 0.7) *
               boatScale;
             const wobble = Math.sin(t * 1.6) * 0.025;
-            if (by > -140 && by < vh + 140) {
+            if (by > -140 && by < boatH + 140) {
               bctx.save();
               bctx.translate(bx, by + bobY);
               bctx.rotate(boatAngle + wobble);
@@ -6472,18 +6515,19 @@
           ctx.fillRect(0, h - 110, w, 110);
         }
 
-        /* Ocean boat on the fixed boat canvas (same layer as the river boat, so the handoff is seamless) */
+        /* Ocean boat on the sticky boat canvas (same layer as the river boat, so the handoff is seamless) */
         function drawOceanBoat(t, dt) {
           const b = ocean.boat;
           if (!b.entered) return;
-          const vh = viewportHeight();
+          const ch = riverCanvasHeight();
           const dpr = boatCanvas._dpr || 1;
           bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           /* updateRiver already cleared the boat canvas this frame */
           const rect = oceanCanvas.getBoundingClientRect();
           const sx = b.x;
-          const sy = rect.top + b.y + b.heave;
-          if (sy < -180 || sy > vh + 180) return;
+          const sy =
+            rect.top + b.y + b.heave - boatCanvas.getBoundingClientRect().top;
+          if (sy < -180 || sy > ch + 180) return;
           const bs = boatScale;
           const restAmt = clamp(1 - b.rowPower, 0, 1);
           if (restAmt > 0.02 && b.alpha > 0.02) {
