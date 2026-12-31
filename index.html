@@ -186,8 +186,27 @@
         box-shadow: 0 14px 36px -14px rgba(20, 54, 40, 0.14);
       }
 
-      /* Storm tint over the page background while the Issues section is in view */
+      /* Storm tint over the page background while the Issues section is in view.
+         It sits on a sticky layer in the page, not on a fixed one: iOS Safari changes its
+         toolbar (an opaque bottom bar instead of the floating one) as soon as a full-width
+         fixed element touches the bottom edge of the screen. */
+      #storm-stage {
+        --storm-bleed: 128px;
+        position: absolute;
+        top: calc(-1 * var(--storm-bleed));
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 6;
+        overflow: clip;
+        pointer-events: none;
+      }
       #storm-tint {
+        position: sticky;
+        top: calc(-1 * var(--storm-bleed));
+        width: 100%;
+        height: calc(100vh + 2 * var(--storm-bleed));
+        height: calc(100lvh + 2 * var(--storm-bleed));
         background: linear-gradient(
           180deg,
           rgba(15, 23, 42, 0.6) 0%,
@@ -196,6 +215,7 @@
         );
         opacity: 0;
         transition: opacity 0.9s ease;
+        pointer-events: none;
       }
       body.storm-active #storm-tint {
         opacity: 1;
@@ -488,11 +508,10 @@
       class="pointer-events-none fixed top-0 left-0 w-full z-[5]"
       aria-hidden="true"
     ></canvas>
-    <div
-      id="storm-tint"
-      class="pointer-events-none fixed inset-0 z-[6]"
-      aria-hidden="true"
-    ></div>
+    <!-- Storm tint on a sticky layer inside the page (not fixed), so iOS Safari keeps its floating bar -->
+    <div id="storm-stage" aria-hidden="true">
+      <div id="storm-tint" aria-hidden="true"></div>
+    </div>
     <canvas
       id="rain-canvas"
       class="pointer-events-none fixed inset-0 z-[26]"
@@ -885,8 +904,8 @@
                 >
               </li>
               <li>
-                📚 <strong>Courses:</strong> Sci 8/10, InfoTech, Eng, Innovation
-                10
+                📚 <strong>Courses:</strong> Science 8/10, InfoTech, Engineering
+                Innovation 10
               </li>
               <li>
                 💻 <strong>Roots:</strong>
