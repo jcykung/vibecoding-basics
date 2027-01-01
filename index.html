@@ -394,11 +394,7 @@
         width: 100%;
         max-width: 540px;
       }
-      /* A feature block that spans the full trail width below the two banks */
-      .span-full {
-        grid-column: 1 / -1;
-        width: 100%;
-      }
+
 
       /* Solid panel: no see-through edge, so the bright sand never glows through the inner edge of a box */
       .panel {
@@ -1241,146 +1237,152 @@
           </div>
         </div>
 
-        <!-- Special feature: vocabulary pages and science interactives -->
-        <div class="reveal span-full panel p-6 sm:p-8">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span
-              class="rounded-full bg-sky-100/90 text-sky-900 px-3 py-1 text-xs font-semibold"
-              >Special Feature • Vocabulary &amp; Interactives</span
+        <!-- Special feature: vocabulary pages and science interactives, split across the two banks so the river stays clear -->
+        <div class="col-left flex flex-col gap-4">
+          <div class="reveal reveal-left panel p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span
+                class="rounded-full bg-sky-100/90 text-sky-900 px-3 py-1 text-xs font-semibold"
+                >Special Feature • Vocabulary &amp; Interactives</span
+              >
+            </div>
+            <h3
+              class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 mb-3"
             >
-          </div>
-          <h3
-            class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 mb-3"
-          >
-            Vocabulary Pages &amp; Science Interactives
-          </h3>
-          <p class="text-emerald-950/90 leading-relaxed">
-            With <strong>Tashi Kirincic</strong>’s help with literacy at Delview
-            over the past few years, I decided to build vocabulary pages for my
-            classes. These pages directly teach certain words used in science.
-            I also built interactive activities for students to explore.
-          </p>
-
-          <div class="grid sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
-            <div class="tile">
-              <h4 class="font-display text-lg font-semibold text-emerald-950">
-                <a
-                  href="https://jcykung.github.io/science8/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 hover:text-sky-900"
-                  >Science 8 Vocabulary</a
-                >
-              </h4>
-              <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
-                I used this with my Science 8 students to teach them
-                vocabulary that was coming up in a lesson.
-              </p>
-              <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
-                <strong class="text-emerald-900">Interactives:</strong>
-                <a
-                  href="https://jcykung.github.io/science8/interactives/eye.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >The Eye</a
-                >,
-                <a
-                  href="https://jcykung.github.io/science8/interactives/refraction.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Refraction</a
-                >,
-                <a
-                  href="https://jcykung.github.io/science8/interactives/density.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Density</a
-                >
-              </p>
-            </div>
-
-            <div class="tile">
-              <h4 class="font-display text-lg font-semibold text-emerald-950">
-                <a
-                  href="https://jcykung.github.io/innovation/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 hover:text-sky-900"
-                  >Innovation 10 Vocabulary</a
-                >
-              </h4>
-              <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
-                Vocabulary lessons for English, Social Studies, and Science.
-              </p>
-              <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
-                <strong class="text-emerald-900">Interactives:</strong>
-                <a
-                  href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >Redshift</a
-                >,
-                <a
-                  href="https://jcykung.github.io/innovation/socials/main_wwi.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline text-sky-700 font-medium hover:text-sky-900"
-                  >WWI</a
-                >
-              </p>
-            </div>
+              Vocabulary Pages &amp; Science Interactives
+            </h3>
+            <p class="text-emerald-950/90 leading-relaxed">
+              With <strong>Tashi Kirincic</strong>’s help with literacy at
+              Delview over the past few years, I decided to build vocabulary
+              pages for my classes. These pages directly teach certain words
+              used in science. I also built interactive activities for students
+              to explore.
+            </p>
           </div>
 
-          <div class="grid lg:grid-cols-2 gap-4 mt-5">
+          <div class="reveal reveal-left panel overflow-hidden">
             <div
-              class="rounded-2xl overflow-hidden border border-emerald-900/15 shadow-sm bg-white"
+              class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
             >
-              <div
-                class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
+              <span>Interactive: The Eye</span>
+              <a
+                href="https://jcykung.github.io/science8/interactives/eye.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 underline hover:text-sky-200"
               >
-                <span>Interactive: The Eye</span>
-                <a
-                  href="https://jcykung.github.io/science8/interactives/eye.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="shrink-0 underline hover:text-sky-200"
-                >
-                  Open in new tab ↗
-                </a>
-              </div>
-              <iframe
-                data-src="https://jcykung.github.io/science8/interactives/eye.html"
-                title="The Eye interactive"
-                class="block w-full h-[520px] border-0 bg-white"
-              ></iframe>
+                Open in new tab ↗
+              </a>
             </div>
+            <iframe
+              data-src="https://jcykung.github.io/science8/interactives/eye.html"
+              title="The Eye interactive"
+              class="block w-full h-[520px] border-0 bg-white"
+            ></iframe>
+          </div>
+        </div>
 
-            <div
-              class="rounded-2xl overflow-hidden border border-emerald-900/15 shadow-sm bg-white"
+        <div class="col-right flex flex-col gap-4">
+          <div class="reveal reveal-right panel p-5 sm:p-6">
+            <h3
+              class="font-display text-lg font-semibold text-emerald-950 mb-3"
             >
-              <div
-                class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
-              >
-                <span>Interactive: Redshift</span>
-                <a
-                  href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="shrink-0 underline hover:text-sky-200"
-                >
-                  Open in new tab ↗
-                </a>
+              Vocabulary Pages
+            </h3>
+            <div class="flex flex-col gap-3">
+              <div class="tile">
+                <h4 class="font-display text-lg font-semibold text-emerald-950">
+                  <a
+                    href="https://jcykung.github.io/science8/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 hover:text-sky-900"
+                    >Science 8 Vocabulary</a
+                  >
+                </h4>
+                <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
+                  I used this with my Science 8 students to teach them
+                  vocabulary that was coming up in a lesson.
+                </p>
+                <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
+                  <strong class="text-emerald-900">Interactives:</strong>
+                  <a
+                    href="https://jcykung.github.io/science8/interactives/eye.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    >The Eye</a
+                  >,
+                  <a
+                    href="https://jcykung.github.io/science8/interactives/refraction.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    >Refraction</a
+                  >,
+                  <a
+                    href="https://jcykung.github.io/science8/interactives/density.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    >Density</a
+                  >
+                </p>
               </div>
-              <iframe
-                data-src="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
-                title="Redshift interactive"
-                class="block w-full h-[520px] border-0 bg-white"
-              ></iframe>
+
+              <div class="tile">
+                <h4 class="font-display text-lg font-semibold text-emerald-950">
+                  <a
+                    href="https://jcykung.github.io/innovation/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 hover:text-sky-900"
+                    >Innovation 10 Vocabulary</a
+                  >
+                </h4>
+                <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
+                  Vocabulary lessons for English, Social Studies, and Science.
+                </p>
+                <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
+                  <strong class="text-emerald-900">Interactives:</strong>
+                  <a
+                    href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    >Redshift</a
+                  >,
+                  <a
+                    href="https://jcykung.github.io/innovation/socials/main_wwi.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    >WWI</a
+                  >
+                </p>
+              </div>
             </div>
+          </div>
+
+          <div class="reveal reveal-right panel overflow-hidden">
+            <div
+              class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
+            >
+              <span>Interactive: Redshift</span>
+              <a
+                href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="shrink-0 underline hover:text-sky-200"
+              >
+                Open in new tab ↗
+              </a>
+            </div>
+            <iframe
+              data-src="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+              title="Redshift interactive"
+              class="block w-full h-[520px] border-0 bg-white"
+            ></iframe>
           </div>
         </div>
       </section>
@@ -1484,22 +1486,22 @@
                   class="mt-1.5 list-decimal pl-5 space-y-1 text-sm text-slate-300/90 leading-relaxed"
                 >
                   <li>
-                    Be <strong class="text-white">P</strong>urposeful with
+                    Be <strong class="text-white">Purposeful</strong> with
                     Learning Outcomes
                   </li>
                   <li>
                     Look for Opportunities to
-                    <strong class="text-white">P</strong>ersonalize Learning
+                    <strong class="text-white">Personalize</strong> Learning
                   </li>
                   <li>
                     Emphasize the
-                    <strong class="text-white">P</strong>rocess of Learning
+                    <strong class="text-white">Process</strong> of Learning
                   </li>
                   <li>
-                    Make Learning <strong class="text-white">P</strong>ublic
+                    Make Learning <strong class="text-white">Public</strong>
                   </li>
                   <li>
-                    Know the <strong class="text-white">P</strong>rotocols
+                    Know the <strong class="text-white">Protocols</strong>
                   </li>
                 </ol>
                 <p class="text-sm text-slate-300/90 mt-2 leading-relaxed">
@@ -1802,9 +1804,9 @@
               UI Components &amp; Prompt Guide
             </h3>
             <p class="text-sm text-emerald-900/85 mt-1">
-              A glossary of 30 interface parts, with a prompt example for
-              each part. Use it to describe the buttons, menus, and sliders
-              you want in your app.
+              A glossary of 30 interface parts, with a prompt example for each
+              part. Use it to describe the buttons, menus, and sliders you want
+              in your app.
             </p>
             <button
               id="ui-guide-open"
@@ -1878,7 +1880,10 @@
               </div>
 
               <!-- SLIDE 2 -->
-              <div class="workflow-slide is-hidden-slide space-y-3 sm:space-y-4" data-index="1">
+              <div
+                class="workflow-slide is-hidden-slide space-y-3 sm:space-y-4"
+                data-index="1"
+              >
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
@@ -1891,13 +1896,15 @@
                   it and open Gemini Canvas.
                 </p>
                 <!-- EDITABLE PROMPT EXAMPLES: Customize any subject prompt below -->
-                                  <div class="grid sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
+                <div class="grid sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
                   <button
                     type="button"
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML Confederation debate tracker for Grade 10 Socials. Students add points for and against, score each side, and print."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >Socials</span
                       >
@@ -1908,8 +1915,8 @@
                     </span>
                     <span class="prompt-text block font-mono text-emerald-900"
                       >“Create a standalone HTML Confederation debate tracker
-                      for Grade 10 Socials. Students add points for and
-                      against, score each side, and print.”</span
+                      for Grade 10 Socials. Students add points for and against,
+                      score each side, and print.”</span
                     >
                   </button>
                   <button
@@ -1917,7 +1924,9 @@
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML thesis builder for Grade 9 English. Students write a thesis, add three quotes with pages, and download their notes."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >English</span
                       >
@@ -1937,7 +1946,9 @@
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML Ohm’s law simulator for Grade 8 Science. Students change voltage and resistance, and watch the current meter move."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >Science</span
                       >
@@ -1948,8 +1959,8 @@
                     </span>
                     <span class="prompt-text block font-mono text-emerald-900"
                       >“Create a standalone HTML Ohm’s law simulator for Grade 8
-                      Science. Students change voltage and resistance, and
-                      watch the current meter move.”</span
+                      Science. Students change voltage and resistance, and watch
+                      the current meter move.”</span
                     >
                   </button>
                   <button
@@ -1957,7 +1968,9 @@
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML station timer for Grade 10 PE. Teachers add stations and groups, then the app shows the rotation and timer."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >PE</span
                       >
@@ -1977,7 +1990,9 @@
                     class="prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML verb flashcard app for Grade 9 Core French. Students flip cards, check their answer, and track how many they got right."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >French</span
                       >
@@ -1997,7 +2012,9 @@
                     class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML fraction bar builder for Grade 6 Math. Students split bars into equal parts and compare fractions."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >Math</span
                       >
@@ -2017,7 +2034,9 @@
                     class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML colour mixing lab for Grade 8 Art. Students mix two colours, see the result, and save the palette."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >Art</span
                       >
@@ -2037,7 +2056,9 @@
                     class="prompt-extra prompt-tile tile w-full text-left cursor-pointer transition hover:bg-emerald-100/80"
                     data-prompt="Create a standalone HTML rhythm maker for Grade 7 Music. Students place notes on four beats, then play the pattern back."
                   >
-                    <span class="flex items-baseline justify-between gap-2 mb-1">
+                    <span
+                      class="flex items-baseline justify-between gap-2 mb-1"
+                    >
                       <span class="font-bold text-emerald-950 text-[11px]"
                         >Music</span
                       >
@@ -2062,179 +2083,202 @@
               </div>
 
               <!-- SLIDE 3 -->
-              <div class="workflow-slide is-hidden-slide space-y-4" data-index="2">
+              <div
+                class="workflow-slide is-hidden-slide space-y-4"
+                data-index="2"
+              >
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
                   Step 3: Embed the App on a Full Page in Google Sites
                 </h3>
                 <p class="text-sm text-emerald-950/90 leading-relaxed">
-                  Use the buttons or the step numbers to move through the
-                  eight screenshots. Click any screenshot to see it larger.
+                  Use the buttons or the step numbers to move through the eight
+                  screenshots. Click any screenshot to see it larger.
                 </p>
 
                 <!-- Google Sites step slideshow -->
                 <div id="sites-steps">
                   <div class="slide-deck">
-                  <!-- Step 1: Pages tab -->
-                  <div class="sites-step-slide space-y-3" data-step="0">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step1-pages.png"
-                        class="shot"
-                        alt="Google Sites right sidebar with the Pages tab ringed in red"
-                        data-caption="Step 1: Click the Pages tab in the right sidebar of Google Sites."
-                        width="1072"
-                        height="503"
-                        loading="lazy"
-                      />
+                    <!-- Step 1: Pages tab -->
+                    <div class="sites-step-slide space-y-3" data-step="0">
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step1-pages.png"
+                          class="shot"
+                          alt="Google Sites right sidebar with the Pages tab ringed in red"
+                          data-caption="Step 1: Click the Pages tab in the right sidebar of Google Sites."
+                          width="1072"
+                          height="503"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 1:</strong> Click the
+                        <strong>Pages</strong> tab in the right sidebar of
+                        Google Sites.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 1:</strong> Click the
-                      <strong>Pages</strong> tab in the right sidebar of
-                      Google Sites.
-                    </p>
-                  </div>
 
-                  <!-- Step 2: + button -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="1">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step2-plus.png"
-                        class="shot"
-                        alt="The round + button at the bottom of the Pages panel"
-                        data-caption="Step 2: Hover over the + button at the bottom of the Pages panel. Do not click it."
-                        width="214"
-                        height="215"
-                        loading="lazy"
-                      />
+                    <!-- Step 2: + button -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="1"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step2-plus.png"
+                          class="shot"
+                          alt="The round + button at the bottom of the Pages panel"
+                          data-caption="Step 2: Hover over the + button at the bottom of the Pages panel. Do not click it."
+                          width="214"
+                          height="215"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 2:</strong> Hover over the round
+                        <strong>+</strong> button at the bottom of the Pages
+                        panel. Do not click it. A menu opens on its own.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 2:</strong> Hover over the round
-                      <strong>+</strong> button at the bottom of the Pages
-                      panel. Do not click it. A menu opens on its own.
-                    </p>
-                  </div>
 
-                  <!-- Step 3: Full page embed menu -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="2">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step3-menu.png"
-                        class="shot"
-                        alt="The + button menu with Full page embed ringed in red"
-                        data-caption="Step 3: In the menu, click Full page embed."
-                        width="506"
-                        height="532"
-                        loading="lazy"
-                      />
+                    <!-- Step 3: Full page embed menu -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="2"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step3-menu.png"
+                          class="shot"
+                          alt="The + button menu with Full page embed ringed in red"
+                          data-caption="Step 3: In the menu, click Full page embed."
+                          width="506"
+                          height="532"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 3:</strong> In the menu, click
+                        <strong>Full page embed</strong>.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 3:</strong> In the menu, click
-                      <strong>Full page embed</strong>.
-                    </p>
-                  </div>
 
-                  <!-- Step 4: New full page embed name -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="3">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step4-name.png"
-                        class="shot"
-                        alt="New full page embed dialog with a page name typed in the Name field"
-                        data-caption="Step 4: Type a name for the page, then click Done."
-                        width="544"
-                        height="349"
-                        loading="lazy"
-                      />
+                    <!-- Step 4: New full page embed name -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="3"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step4-name.png"
+                          class="shot"
+                          alt="New full page embed dialog with a page name typed in the Name field"
+                          data-caption="Step 4: Type a name for the page, then click Done."
+                          width="544"
+                          height="349"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 4:</strong> Type a name for the page (for
+                        example, “Confederation App”), then click
+                        <strong>Done</strong>.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 4:</strong> Type a name for the page (for
-                      example, “Confederation App”), then click
-                      <strong>Done</strong>.
-                    </p>
-                  </div>
 
-                  <!-- Step 5: Add embed button -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="4">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step5-add-embed.png"
-                        class="shot"
-                        alt="New full page embed page with the Add embed button ringed in red"
-                        data-caption="Step 5: On the new page, click Add embed."
-                        width="1914"
-                        height="567"
-                        loading="lazy"
-                      />
+                    <!-- Step 5: Add embed button -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="4"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step5-add-embed.png"
+                          class="shot"
+                          alt="New full page embed page with the Add embed button ringed in red"
+                          data-caption="Step 5: On the new page, click Add embed."
+                          width="1914"
+                          height="567"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 5:</strong> On the new page, click
+                        <strong>Add embed</strong>.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 5:</strong> On the new page, click
-                      <strong>Add embed</strong>.
-                    </p>
-                  </div>
 
-                  <!-- Step 6: Copy the code from Gemini -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="5">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step6-gemini-code.png"
-                        class="shot"
-                        alt="Gemini Canvas window with the Code tab ringed in red and all of the HTML code selected"
-                        data-caption="Step 6: In Gemini, open the Code tab, click in the code, press Ctrl+A to select all, then press Ctrl+C to copy."
-                        width="1920"
-                        height="933"
-                        loading="lazy"
-                      />
+                    <!-- Step 6: Copy the code from Gemini -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="5"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step6-gemini-code.png"
+                          class="shot"
+                          alt="Gemini Canvas window with the Code tab ringed in red and all of the HTML code selected"
+                          data-caption="Step 6: In Gemini, open the Code tab, click in the code, press Ctrl+A to select all, then press Ctrl+C to copy."
+                          width="1920"
+                          height="933"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 6:</strong> Go to Gemini and open the
+                        <strong>Code</strong> tab. Click in the code window,
+                        press <strong>Ctrl+A</strong> to select all, then press
+                        <strong>Ctrl+C</strong> to copy the code.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 6:</strong> Go to Gemini and open the
-                      <strong>Code</strong> tab. Click in the code window,
-                      press <strong>Ctrl+A</strong> to select all, then press
-                      <strong>Ctrl+C</strong> to copy the code.
-                    </p>
-                  </div>
 
-                  <!-- Step 7: Paste the code and click Next -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="6">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step7-paste.png"
-                        class="shot"
-                        alt="Embed from the web dialog with the Embed code tab open, HTML code pasted in the box, and the Next button ready"
-                        data-caption="Step 7: In Google Sites, click the Embed code tab, paste the code into the text area, then click Next."
-                        width="1291"
-                        height="796"
-                        loading="lazy"
-                      />
+                    <!-- Step 7: Paste the code and click Next -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="6"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step7-paste.png"
+                          class="shot"
+                          alt="Embed from the web dialog with the Embed code tab open, HTML code pasted in the box, and the Next button ready"
+                          data-caption="Step 7: In Google Sites, click the Embed code tab, paste the code into the text area, then click Next."
+                          width="1291"
+                          height="796"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 7:</strong> In the
+                        <strong>Embed from the web</strong> dialog, click the
+                        <strong>Embed code</strong> tab. Paste the code into the
+                        text area, then click <strong>Next</strong>.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 7:</strong> In the
-                      <strong>Embed from the web</strong> dialog, click the
-                      <strong>Embed code</strong> tab. Paste the code into the
-                      text area, then click <strong>Next</strong>.
-                    </p>
-                  </div>
 
-                  <!-- Step 8: Preview and Insert -->
-                  <div class="sites-step-slide is-hidden-slide space-y-3" data-step="7">
-                    <div class="sites-step-frame">
-                      <img
-                        src="assets/sites-step8-insert.png"
-                        class="shot"
-                        alt="Embed from the web dialog showing a preview of the app and the Insert button"
-                        data-caption="Step 8: Check the preview, then click Insert. The app fills the page."
-                        width="1230"
-                        height="1119"
-                        loading="lazy"
-                      />
+                    <!-- Step 8: Preview and Insert -->
+                    <div
+                      class="sites-step-slide is-hidden-slide space-y-3"
+                      data-step="7"
+                    >
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/sites-step8-insert.png"
+                          class="shot"
+                          alt="Embed from the web dialog showing a preview of the app and the Insert button"
+                          data-caption="Step 8: Check the preview, then click Insert. The app fills the page."
+                          width="1230"
+                          height="1119"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        <strong>Step 8:</strong> Check the preview, then click
+                        <strong>Insert</strong>. The app now fills the page.
+                      </p>
                     </div>
-                    <p class="text-sm text-emerald-950/90 leading-relaxed">
-                      <strong>Step 8:</strong> Check the preview, then click
-                      <strong>Insert</strong>. The app now fills the page.
-                    </p>
-                  </div>
-
                   </div>
 
                   <!-- Slideshow controls -->
@@ -2260,14 +2304,62 @@
                     </button>
                   </div>
                   <div class="flex flex-wrap gap-1.5 mt-3">
-                    <button type="button" data-step="0" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-900 text-white cursor-pointer">1</button>
-                    <button type="button" data-step="1" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">2</button>
-                    <button type="button" data-step="2" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">3</button>
-                    <button type="button" data-step="3" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">4</button>
-                    <button type="button" data-step="4" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">5</button>
-                    <button type="button" data-step="5" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">6</button>
-                    <button type="button" data-step="6" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">7</button>
-                    <button type="button" data-step="7" class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer">8</button>
+                    <button
+                      type="button"
+                      data-step="0"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-900 text-white cursor-pointer"
+                    >
+                      1
+                    </button>
+                    <button
+                      type="button"
+                      data-step="1"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      2
+                    </button>
+                    <button
+                      type="button"
+                      data-step="2"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      3
+                    </button>
+                    <button
+                      type="button"
+                      data-step="3"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      4
+                    </button>
+                    <button
+                      type="button"
+                      data-step="4"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      5
+                    </button>
+                    <button
+                      type="button"
+                      data-step="5"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      6
+                    </button>
+                    <button
+                      type="button"
+                      data-step="6"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      7
+                    </button>
+                    <button
+                      type="button"
+                      data-step="7"
+                      class="sites-step-tab rounded-full w-8 h-8 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      8
+                    </button>
                   </div>
                 </div>
                 <!-- EDITABLE NOTE -->
@@ -2285,7 +2377,10 @@
               </div>
 
               <!-- SLIDE 4 -->
-              <div class="workflow-slide tips-slide is-hidden-slide space-y-4" data-index="3">
+              <div
+                class="workflow-slide tips-slide is-hidden-slide space-y-4"
+                data-index="3"
+              >
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
