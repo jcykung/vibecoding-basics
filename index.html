@@ -394,6 +394,11 @@
         width: 100%;
         max-width: 540px;
       }
+      /* A feature block that spans the full trail width below the two banks */
+      .span-full {
+        grid-column: 1 / -1;
+        width: 100%;
+      }
 
       /* Solid panel: no see-through edge, so the bright sand never glows through the inner edge of a box */
       .panel {
@@ -1233,6 +1238,149 @@
             <p class="bg-emerald-50/80 px-4 py-2 text-[11px] text-emerald-800">
               Scroll, tap or click inside the showcase to explore my apps.
             </p>
+          </div>
+        </div>
+
+        <!-- Special feature: vocabulary pages and science interactives -->
+        <div class="reveal span-full panel p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span
+              class="rounded-full bg-sky-100/90 text-sky-900 px-3 py-1 text-xs font-semibold"
+              >Special Feature • Vocabulary &amp; Interactives</span
+            >
+          </div>
+          <h3
+            class="font-display text-2xl sm:text-3xl font-bold text-emerald-950 mb-3"
+          >
+            Vocabulary Pages &amp; Science Interactives
+          </h3>
+          <p class="text-emerald-950/90 leading-relaxed">
+            With <strong>Tashi Kirincic</strong>’s help with literacy at Delview
+            over the past few years, I decided to build vocabulary pages for my
+            classes. These pages directly teach certain words used in science.
+            I also built interactive activities for students to explore.
+          </p>
+
+          <div class="grid sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
+            <div class="tile">
+              <h4 class="font-display text-lg font-semibold text-emerald-950">
+                <a
+                  href="https://jcykung.github.io/science8/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 hover:text-sky-900"
+                  >Science 8 Vocabulary</a
+                >
+              </h4>
+              <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
+                I used this with my Science 8 students to teach them
+                vocabulary that was coming up in a lesson.
+              </p>
+              <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
+                <strong class="text-emerald-900">Interactives:</strong>
+                <a
+                  href="https://jcykung.github.io/science8/interactives/eye.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-medium hover:text-sky-900"
+                  >The Eye</a
+                >,
+                <a
+                  href="https://jcykung.github.io/science8/interactives/refraction.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-medium hover:text-sky-900"
+                  >Refraction</a
+                >,
+                <a
+                  href="https://jcykung.github.io/science8/interactives/density.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-medium hover:text-sky-900"
+                  >Density</a
+                >
+              </p>
+            </div>
+
+            <div class="tile">
+              <h4 class="font-display text-lg font-semibold text-emerald-950">
+                <a
+                  href="https://jcykung.github.io/innovation/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 hover:text-sky-900"
+                  >Innovation 10 Vocabulary</a
+                >
+              </h4>
+              <p class="text-sm text-emerald-950/85 mt-1.5 leading-relaxed">
+                Vocabulary lessons for English, Social Studies, and Science.
+              </p>
+              <p class="text-sm text-emerald-950/85 mt-2 leading-relaxed">
+                <strong class="text-emerald-900">Interactives:</strong>
+                <a
+                  href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-medium hover:text-sky-900"
+                  >Redshift</a
+                >,
+                <a
+                  href="https://jcykung.github.io/innovation/socials/main_wwi.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline text-sky-700 font-medium hover:text-sky-900"
+                  >WWI</a
+                >
+              </p>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-4 mt-5">
+            <div
+              class="rounded-2xl overflow-hidden border border-emerald-900/15 shadow-sm bg-white"
+            >
+              <div
+                class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
+              >
+                <span>Interactive: The Eye</span>
+                <a
+                  href="https://jcykung.github.io/science8/interactives/eye.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="shrink-0 underline hover:text-sky-200"
+                >
+                  Open in new tab ↗
+                </a>
+              </div>
+              <iframe
+                data-src="https://jcykung.github.io/science8/interactives/eye.html"
+                title="The Eye interactive"
+                class="block w-full h-[520px] border-0 bg-white"
+              ></iframe>
+            </div>
+
+            <div
+              class="rounded-2xl overflow-hidden border border-emerald-900/15 shadow-sm bg-white"
+            >
+              <div
+                class="flex items-center justify-between gap-2 bg-emerald-900/95 text-emerald-50 px-4 py-2.5 text-xs"
+              >
+                <span>Interactive: Redshift</span>
+                <a
+                  href="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="shrink-0 underline hover:text-sky-200"
+                >
+                  Open in new tab ↗
+                </a>
+              </div>
+              <iframe
+                data-src="https://jcykung.github.io/innovation/cosmology/redshift_interactive.html"
+                title="Redshift interactive"
+                class="block w-full h-[520px] border-0 bg-white"
+              ></iframe>
+            </div>
           </div>
         </div>
       </section>
