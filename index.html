@@ -504,14 +504,24 @@
         margin-right: auto;
       }
 
-      /* Workflow slides are flex columns. The tips box drops down with a clear
-         gap below the text, so no blank space is left under the box */
+      /* Workflow slides are flex columns. A Tips & Tricks box sits at the
+         bottom of its slide, so blank space goes above the text, not under
+         the box. The slide adds padding so the box stays 30px above the
+         deck border (deck padding is 16px on small screens, 24px from 640px) */
       .workflow-slide {
         display: flex;
         flex-direction: column;
       }
       #workflow .workflow-slide > .tips-tile {
-        margin-top: 1.75rem;
+        margin-top: auto;
+      }
+      #workflow .workflow-slide.tips-slide {
+        padding-bottom: 14px;
+      }
+      @media (min-width: 640px) {
+        #workflow .workflow-slide.tips-slide {
+          padding-bottom: 6px;
+        }
       }
 
       /* Google Sites step slideshow inside Workflow Step 3 */
@@ -1638,7 +1648,7 @@
               class="slide-deck relative rounded-2xl bg-white/80 border border-emerald-900/15 p-4 sm:p-6 min-h-[360px]"
             >
               <!-- SLIDE 1 -->
-              <div class="workflow-slide space-y-4" data-index="0">
+              <div class="workflow-slide tips-slide space-y-4" data-index="0">
                 <!-- Animated GIF: Gemini prompt bar with the + menu open and Canvas selected -->
                 <img
                   src="assets/gemini-select-canvas.gif"
@@ -2100,7 +2110,7 @@
               </div>
 
               <!-- SLIDE 4 -->
-              <div class="workflow-slide is-hidden-slide space-y-4" data-index="3">
+              <div class="workflow-slide tips-slide is-hidden-slide space-y-4" data-index="3">
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
