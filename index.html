@@ -67,15 +67,9 @@
           system-ui,
           -apple-system,
           sans-serif;
-        /* Pulling past the top of the page opens a gap that shows the inside of a computer case:
-           a green circuit board under the page. The body slides down over it (see setCasePull). */
-        background-color: #0b1c14;
-        background-image:
-          linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 96px),
-          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140' viewBox='0 0 240 140'%3E%3Crect width='240' height='140' fill='%230b1c14'/%3E%3Cg fill='none' stroke='%231f5f42' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 20h58l22 20h50'/%3E%3Cpath d='M240 26h-48l-22 20v34'/%3E%3Cpath d='M22 140v-40l24-24h34'/%3E%3Cpath d='M110 140v-24l20-20h40'/%3E%3Cpath d='M0 70h26l20-20'/%3E%3Cpath d='M150 0v22l18 18'/%3E%3Cpath d='M200 140v-30l-20-20'/%3E%3Cpath d='M70 0v28'/%3E%3Cpath d='M214 60h26'/%3E%3C/g%3E%3Cg fill='%23c9a24c'%3E%3Ccircle cx='130' cy='40' r='3.2'/%3E%3Ccircle cx='170' cy='80' r='3.2'/%3E%3Ccircle cx='46' cy='76' r='2.7'/%3E%3Ccircle cx='130' cy='96' r='2.7'/%3E%3Ccircle cx='26' cy='70' r='3'/%3E%3Ccircle cx='168' cy='40' r='2.8'/%3E%3Ccircle cx='70' cy='28' r='2.6'/%3E%3Ccircle cx='214' cy='60' r='3'/%3E%3C/g%3E%3Cg fill='%23123024' stroke='%232b7a52' stroke-width='1.5'%3E%3Crect x='86' y='52' width='38' height='28' rx='3'/%3E%3Crect x='140' y='104' width='28' height='20' rx='3'/%3E%3Crect x='36' y='10' width='24' height='16' rx='2'/%3E%3C/g%3E%3Cg fill='%23d5b25c'%3E%3Crect x='90' y='48' width='4' height='4'/%3E%3Crect x='101' y='48' width='4' height='4'/%3E%3Crect x='112' y='48' width='4' height='4'/%3E%3Crect x='90' y='80' width='4' height='4'/%3E%3Crect x='101' y='80' width='4' height='4'/%3E%3Crect x='112' y='80' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
-        background-repeat: no-repeat, repeat;
-        background-size: 100% 120px, 240px 140px;
-        background-position: top left, top left;
+        /* match the top of the meadow so the page edge stays calm on any overscroll.
+           The circuit board lives only in #case-board, inside the pull gap at the top. */
+        background-color: #f4f7ee;
         color: var(--forest-deep);
         /* clip (not hidden) keeps horizontal overflow out of the page without making
            the body a scroll box, so the sticky river layer can stick to the screen */
@@ -3656,14 +3650,14 @@
         /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
            gap that shows the circuit board inside the computer case. The gap opens only when
            the pull starts at the top of the page. */
-        const CASE_PULL_OPEN_GAP = 100; // px the page must move to open the title monitor
-        const CASE_PULL_MAX = 150; // px the page can move down at most
+        const CASE_PULL_OPEN_GAP = 150; // px the page must move to open the title monitor
+        const CASE_PULL_MAX = 200; // px the page can move down at most
         /* After release the page goes back up one time and stays still: no bounce. The
            monitor opens only after the page is fully back up. */
         const PULL_RETURN_MS = 340;
         const PULL_INTRO_BEAT_MS = 90;
         let casePull = 0; // gap shown now, in px
-        let casePullRaw = 0; // how far the pull has moved, before the 150px cap
+        let casePullRaw = 0; // how far the pull has moved, before the 200px cap
         let casePullFrom = 0; // gap when the page was let go, in px
         let casePullStart = 0; // time the way back began, in ms
         let casePullRaf = 0;
@@ -3723,8 +3717,8 @@
           casePullStart = performance.now();
           casePullRaf = requestAnimationFrame(stepCasePull);
         }
-        /* Follows your pull 1:1 and stops at 150px, so the board can show 100 to 150px
-           before you let go. */
+        /* Follows your pull 1:1 and stops at 200px, so you can pull 150 to 200px to
+           open the monitor. A shorter pull goes back up and does nothing. */
         function setCasePull(raw) {
           if (casePullIntroPending) return;
           if (casePullRaf) {
@@ -3765,7 +3759,7 @@
             }, PULL_INTRO_BEAT_MS);
           }
         }
-        /* The pull only counts when the page is let go after passing 100px. Before that it
+        /* The pull only counts when the page is let go at 150px or more. Before that it
            just goes back up. */
         function releaseCasePull(cancelled) {
           if (!cancelled && casePullRaw >= CASE_PULL_OPEN_GAP)
@@ -4035,7 +4029,7 @@
             setCasePull(introWheelPull);
             clearTimeout(introWheelTimer);
             /* Letting go: the page goes back up. The pull counts only if it reached
-               100px. A short pause keeps the gap, so a slow drag is not cut off. */
+               150px. A short pause keeps the gap, so a slow drag is not cut off. */
             introWheelTimer = setTimeout(() => stopWheelPull(false), 300);
           },
           { passive: false },
