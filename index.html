@@ -99,6 +99,122 @@
         transition: none;
       }
 
+      /* Circuit board inside the computer case. It sits on the html element, behind the page,
+         so the pull gap shows it like the inside of a ripped-open case. A repeating tile of
+         shaded parts gives the 3D look, and the LEDs blink when the gap is open. */
+      #case-board {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 360px;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            120% 140% at 82% -20%,
+            rgba(120, 255, 180, 0.14) 0%,
+            rgba(120, 255, 180, 0) 55%
+          ),
+          radial-gradient(
+            90% 120% at 8% 120%,
+            rgba(0, 0, 0, 0.55) 0%,
+            rgba(0, 0, 0, 0) 60%
+          ),
+          repeating-linear-gradient(
+            0deg,
+            rgba(255, 255, 255, 0.022) 0 1px,
+            rgba(0, 0, 0, 0) 1px 4px
+          ),
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0.018) 0 1px,
+            rgba(0, 0, 0, 0) 1px 4px
+          ),
+          linear-gradient(
+            118deg,
+            #0f3b24 0%,
+            #0a2a1a 38%,
+            #071c11 72%,
+            #05140c 100%
+          );
+        box-shadow:
+          inset 0 18px 30px rgba(0, 0, 0, 0.6),
+          inset 0 -26px 40px rgba(0, 0, 0, 0.55);
+      }
+      #case-board svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #case-board .cb-led-glow,
+      #case-board .cb-led-core {
+        animation-name: cb-led-pulse;
+        animation-timing-function: ease-in-out;
+        animation-iteration-count: infinite;
+        animation-play-state: paused;
+      }
+      #case-board .cb-led-blink {
+        animation-name: cb-led-blink;
+      }
+      #case-board.is-live .cb-led-glow,
+      #case-board.is-live .cb-led-core {
+        animation-play-state: running;
+      }
+      @keyframes cb-led-pulse {
+        0%,
+        100% {
+          opacity: 0.18;
+        }
+        42% {
+          opacity: 1;
+        }
+        58% {
+          opacity: 0.9;
+        }
+        76% {
+          opacity: 0.3;
+        }
+      }
+      @keyframes cb-led-blink {
+        0%,
+        100% {
+          opacity: 0.14;
+        }
+        5% {
+          opacity: 1;
+        }
+        11% {
+          opacity: 0.2;
+        }
+        17% {
+          opacity: 1;
+        }
+        34% {
+          opacity: 0.16;
+        }
+        40% {
+          opacity: 1;
+        }
+        58% {
+          opacity: 0.9;
+        }
+        66% {
+          opacity: 0.16;
+        }
+        74% {
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #case-board .cb-led-glow,
+        #case-board .cb-led-core {
+          animation: none;
+          opacity: 0.85;
+        }
+      }
+
       h1,
       h2,
       h3,
@@ -3529,18 +3645,40 @@
         /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
            gap that shows the circuit board inside the computer case. The gap opens only when
            the pull starts at the top of the page. A fast scroll to the top never opens it. */
-        const CASE_PULL_MAX = 132;
-        /* The title monitor appears when about 30px of circuit board is visible. */
-        const CASE_PULL_OPEN_GAP = 30;
+        const CASE_PULL_MAX = 340;
+        /* Softens the pull: the gap follows the finger at first, then opens more slowly. */
+        const CASE_PULL_SOFT = 340;
+        /* The title monitor appears only after about 200px of circuit board is visible. */
+        const CASE_PULL_OPEN_GAP = 200;
         let casePull = 0;
+        let caseBoard = null;
+        let caseBoardLiveTimer = null;
+        function startCaseBoard() {
+          if (!caseBoard) return;
+          clearTimeout(caseBoardLiveTimer);
+          caseBoard.classList.add("is-live");
+        }
+        function stopCaseBoardSoon() {
+          if (!caseBoard) return;
+          clearTimeout(caseBoardLiveTimer);
+          caseBoardLiveTimer = setTimeout(() => {
+            if (casePull === 0 && caseBoard)
+              caseBoard.classList.remove("is-live");
+          }, 480);
+        }
+        function stopCaseBoardNow() {
+          clearTimeout(caseBoardLiveTimer);
+          if (caseBoard) caseBoard.classList.remove("is-live");
+        }
         function setCasePull(raw) {
           /* the gap opens with resistance, so it moves less and less as you pull */
           const next =
-            raw <= 0 ? 0 : CASE_PULL_MAX * (1 - Math.exp(-raw / 150));
+            raw <= 0 ? 0 : CASE_PULL_MAX * Math.tanh(raw / CASE_PULL_SOFT);
           if (next > 0.4) {
             casePull = next;
             document.body.classList.add("case-pulling");
             document.body.style.translate = `0 ${next.toFixed(1)}px`;
+            startCaseBoard();
           } else {
             resetCasePull();
           }
@@ -3551,9 +3689,11 @@
           /* drop the drag class first, so the page springs back up smoothly */
           document.body.classList.remove("case-pulling");
           document.body.style.translate = "";
+          stopCaseBoardSoon();
         }
         function snapCasePull() {
           /* close the gap at once, before the fixed title monitor is shown */
+          stopCaseBoardNow();
           if (casePull === 0 && !document.body.style.translate) return;
           casePull = 0;
           document.body.classList.add("case-pulling");
@@ -3699,6 +3839,300 @@
           },
           { passive: false },
         );
+
+        /* ---------- Circuit board inside the computer case --------------------------
+           One repeating tile of a green circuit board: copper traces with shadows and
+           highlights, DIP and SMD chips with metal legs, electrolytic capacitors, a
+           crystal, a heatsink, pin headers, a resistor, a transistor, a screw terminal
+           block and 5mm LEDs that blink while the gap is open. */
+        function buildCaseBoard() {
+          const legs = (x0, y, n, step, top) => {
+            let s = "";
+            for (let i = 0; i < n; i++) {
+              const px = x0 + i * step;
+              const ly = top ? y - 12 : y;
+              s += `<rect x="${(px - 2.2).toFixed(1)}" y="${ly}" width="4.4" height="13" rx="1" fill="url(#cbPin)"/>`;
+              s += `<rect x="${(px - 3.4).toFixed(1)}" y="${top ? y - 15.4 : y + 10.4}" width="6.8" height="3.4" rx="1" fill="url(#cbGold)"/>`;
+            }
+            return s;
+          };
+          const chip = (x, y, w, h, n, step) => {
+            const x0 = x + (w - (n - 1) * step) / 2;
+            let s = "";
+            s += `<rect x="${x - 6}" y="${y + 7}" width="${w}" height="${h}" rx="6" fill="#03110b" opacity="0.62" filter="url(#cbSoft)"/>`;
+            s += legs(x0, y, n, step, true);
+            s += legs(x0, y + h, n, step, false);
+            s += `<rect x="${x + 1.5}" y="${y + 5}" width="${w}" height="${h}" rx="6" fill="#07090c"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#cbChip)"/>`;
+            s += `<rect x="${x + 2}" y="${y + 1.2}" width="${w - 4}" height="2" rx="1" fill="#6a737c" opacity="0.5"/>`;
+            s += `<path d="M ${x} ${y + h / 2 - 5.5} a 5.5 5.5 0 0 1 0 11 Z" fill="#080a0c"/>`;
+            s += `<rect x="${x + 20}" y="${y + h / 2 - 6}" width="${w - 40}" height="2.6" rx="1.3" fill="#96a1a8" opacity="0.5"/>`;
+            s += `<rect x="${x + 20}" y="${y + h / 2 - 1}" width="${(w - 40) * 0.7}" height="2.6" rx="1.3" fill="#96a1a8" opacity="0.36"/>`;
+            s += `<rect x="${x + 20}" y="${y + h / 2 + 4}" width="${(w - 40) * 0.45}" height="2.6" rx="1.3" fill="#96a1a8" opacity="0.26"/>`;
+            s += `<circle cx="${x + w - 12}" cy="${y + 11}" r="2.4" fill="#3d444b"/>`;
+            return s;
+          };
+          const cap = (cx, cy, r) => {
+            let s = "";
+            s += `<circle cx="${(cx - r * 0.34).toFixed(1)}" cy="${(cy + r * 0.4).toFixed(1)}" r="${r}" fill="#03110b" opacity="0.65" filter="url(#cbSoft)"/>`;
+            s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#cbCapBody)"/>`;
+            s += `<path d="M ${(cx + r * 0.72).toFixed(1)} ${(cy - r * 0.66).toFixed(1)} A ${r} ${r} 0 0 1 ${(cx + r * 0.66).toFixed(1)} ${(cy + r * 0.72).toFixed(1)}" fill="none" stroke="#ffffff" stroke-width="${Math.max(1.4, r * 0.07).toFixed(1)}" opacity="0.38" stroke-linecap="round"/>`;
+            s += `<circle cx="${(cx + r * 0.05).toFixed(1)}" cy="${(cy - r * 0.07).toFixed(1)}" r="${(r * 0.7).toFixed(1)}" fill="url(#cbMetalTop)"/>`;
+            s += `<path d="M ${(cx - r * 0.34).toFixed(1)} ${(cy - r * 0.07).toFixed(1)} H ${(cx + r * 0.44).toFixed(1)} M ${(cx + r * 0.05).toFixed(1)} ${(cy - r * 0.46).toFixed(1)} V ${(cy + r * 0.32).toFixed(1)}" stroke="#525b62" stroke-width="${Math.max(1, r * 0.075).toFixed(1)}" stroke-linecap="round" opacity="0.8"/>`;
+            s += `<ellipse cx="${(cx - r * 0.26).toFixed(1)}" cy="${(cy - r * 0.3).toFixed(1)}" rx="${(r * 0.2).toFixed(1)}" ry="${(r * 0.1).toFixed(1)}" fill="#ffffff" opacity="0.55" transform="rotate(-28 ${(cx - r * 0.26).toFixed(1)} ${(cy - r * 0.3).toFixed(1)})"/>`;
+            return s;
+          };
+          const crystal = (x, y, w, h) => {
+            let s = "";
+            s += `<rect x="${x - 5}" y="${y + 6}" width="${w}" height="${h}" rx="${h / 2}" fill="#03110b" opacity="0.6" filter="url(#cbSoft)"/>`;
+            s += `<rect x="${x}" y="${y + 4}" width="${w}" height="${h}" rx="${h / 2}" fill="#5a636a"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="url(#cbSilver)"/>`;
+            s += `<rect x="${x + 6}" y="${y + 3}" width="${w - 12}" height="${h * 0.24}" rx="${h * 0.12}" fill="#ffffff" opacity="0.6"/>`;
+            s += `<rect x="${x + 12}" y="${y + h - 5}" width="${w - 24}" height="1.8" rx="0.9" fill="#39424a" opacity="0.5"/>`;
+            return s;
+          };
+          const header = (x, y, w, n) => {
+            const gap = w / n;
+            let s = "";
+            s += `<rect x="${x - 5}" y="${y + 7}" width="${w}" height="20" rx="3" fill="#03110b" opacity="0.6" filter="url(#cbSoft)"/>`;
+            s += `<rect x="${x}" y="${y + 5}" width="${w}" height="16" rx="2" fill="#090b0d"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="14" rx="2" fill="url(#cbHeader)"/>`;
+            s += `<rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="1.6" rx="0.8" fill="#565e66" opacity="0.5"/>`;
+            for (let i = 0; i < n; i++) {
+              const px = x + gap * (i + 0.5);
+              s += `<rect x="${(px - 3.4).toFixed(1)}" y="${y + 4.2}" width="6.8" height="7.6" rx="1" fill="#07090a"/>`;
+              s += `<rect x="${(px - 1.9).toFixed(1)}" y="${y + 2.2}" width="3.8" height="6.6" rx="0.8" fill="url(#cbGold)"/>`;
+              s += `<rect x="${(px - 1.9).toFixed(1)}" y="${y + 2.2}" width="3.8" height="1.5" rx="0.8" fill="#fff4d2" opacity="0.85"/>`;
+              s += `<rect x="${(px + 1.6).toFixed(1)}" y="${y + 7.4}" width="1.8" height="3.2" fill="#020405" opacity="0.6"/>`;
+            }
+            return s;
+          };
+          const transistor = (cx, cy) => {
+            let s = "";
+            s += `<ellipse cx="${cx - 4}" cy="${cy + 16}" rx="15" ry="5" fill="#03110b" opacity="0.6" filter="url(#cbSoft)"/>`;
+            for (const dx of [-7, 0, 7]) {
+              s += `<rect x="${(cx + dx - 2.1).toFixed(1)}" y="${cy + 8}" width="4.2" height="18" rx="1" fill="url(#cbPin)"/>`;
+              s += `<rect x="${(cx + dx - 3.2).toFixed(1)}" y="${cy + 25}" width="6.4" height="3.6" rx="1" fill="url(#cbGold)"/>`;
+            }
+            s += `<path d="M ${cx - 12} ${cy + 12} V ${cy - 2} A 12 12 0 0 1 ${cx + 12} ${cy - 2} V ${cy + 12} Z" fill="#0a0b0d"/>`;
+            s += `<path d="M ${cx - 12} ${cy + 10} V ${cy - 2} A 12 12 0 0 1 ${cx + 12} ${cy - 2} V ${cy + 10} Z" fill="url(#cbChip)"/>`;
+            s += `<path d="M ${cx - 4} ${cy - 13.5} A 12 12 0 0 1 ${cx + 9} ${cy - 7}" fill="none" stroke="#7b858d" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>`;
+            s += `<rect x="${cx - 6}" y="${cy - 4}" width="12" height="1.8" rx="0.9" fill="#8f9aa2" opacity="0.45"/>`;
+            return s;
+          };
+          const heatsink = (x, y, w, h) => {
+            let s = "";
+            s += `<rect x="${x - 6}" y="${y + 8}" width="${w}" height="${h}" rx="3" fill="#03110b" opacity="0.62" filter="url(#cbSoft)"/>`;
+            const fins = 7,
+              fw = 6,
+              gap = (w - fins * fw) / (fins - 1);
+            s += `<rect x="${x}" y="${y + h - 16}" width="${w}" height="16" rx="2" fill="url(#cbAluDark)"/>`;
+            s += `<rect x="${x + 1}" y="${y + h - 16}" width="${w - 2}" height="1.6" rx="0.8" fill="#cfd7dc" opacity="0.4"/>`;
+            for (let i = 0; i < fins; i++) {
+              const fx = x + i * (fw + gap);
+              s += `<rect x="${(fx + 2.6).toFixed(1)}" y="${y + 4}" width="${fw}" height="${h - 16}" rx="1" fill="#1d2328"/>`;
+              s += `<rect x="${fx.toFixed(1)}" y="${y}" width="${fw}" height="${h - 14}" rx="1" fill="url(#cbAlu)"/>`;
+              s += `<rect x="${(fx + fw - 1.6).toFixed(1)}" y="${y + 1}" width="1.4" height="${h - 17}" fill="#ffffff" opacity="0.5"/>`;
+            }
+            return s;
+          };
+          const terminal = (x, y, w, h) => {
+            let s = "";
+            s += `<rect x="${x - 5}" y="${y + 8}" width="${w}" height="${h}" rx="4" fill="#03110b" opacity="0.62" filter="url(#cbSoft)"/>`;
+            s += `<rect x="${x}" y="${y + 6}" width="${w}" height="${h}" rx="4" fill="#06180f"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="url(#cbTerm)"/>`;
+            s += `<rect x="${x + 2}" y="${y + 1}" width="${w - 4}" height="1.8" rx="0.9" fill="#5ee09c" opacity="0.3"/>`;
+            const n = 3,
+              sh = h / n;
+            for (let i = 0; i < n; i++) {
+              const cy = y + sh * (i + 0.5);
+              s += `<circle cx="${(x + w * 0.34).toFixed(1)}" cy="${(cy + 1.2).toFixed(1)}" r="${(sh * 0.31).toFixed(1)}" fill="#04120b" opacity="0.7"/>`;
+              s += `<circle cx="${(x + w * 0.34).toFixed(1)}" cy="${cy.toFixed(1)}" r="${(sh * 0.3).toFixed(1)}" fill="url(#cbMetalTop)"/>`;
+              s += `<rect x="${(x + w * 0.34 - sh * 0.2).toFixed(1)}" y="${(cy - 1.5).toFixed(1)}" width="${(sh * 0.4).toFixed(1)}" height="3" rx="1.4" fill="#2c3338"/>`;
+              s += `<rect x="${(x + w * 0.62).toFixed(1)}" y="${(cy - 5).toFixed(1)}" width="${(w * 0.24).toFixed(1)}" height="10" rx="3" fill="#04100a"/>`;
+              s += `<rect x="${(x + w * 0.62).toFixed(1)}" y="${(cy - 5).toFixed(1)}" width="${(w * 0.24).toFixed(1)}" height="2" rx="1" fill="#3da06c" opacity="0.4"/>`;
+            }
+            return s;
+          };
+          const smd = (x, y, w, h, dark) => {
+            const body = dark ? "#181b1e" : "#c8b68c";
+            const hi = dark ? "#3a4148" : "#e8dbb8";
+            const endW = Math.max(2.4, w * 0.24);
+            let s = `<rect x="${x - 2}" y="${y + 2.4}" width="${w + 2}" height="${h}" rx="1.2" fill="#03110b" opacity="0.55"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" fill="${body}"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="1.2" rx="0.6" fill="${hi}" opacity="0.7"/>`;
+            s += `<rect x="${x}" y="${y}" width="${endW.toFixed(1)}" height="${h}" rx="1" fill="url(#cbSilver)"/>`;
+            s += `<rect x="${(x + w - endW).toFixed(1)}" y="${y}" width="${endW.toFixed(1)}" height="${h}" rx="1" fill="url(#cbSilver)"/>`;
+            return s;
+          };
+          const resistor = (x, y, len) => {
+            let s = `<rect x="${x + 8}" y="${y + 5}" width="${len - 16}" height="12" rx="6" fill="#03110b" opacity="0.55" filter="url(#cbSoft)"/>`;
+            s += `<rect x="${x}" y="${y + 4.6}" width="${len}" height="2" rx="1" fill="url(#cbPin)"/>`;
+            s += `<rect x="${x + 12}" y="${y + 4}" width="${len - 24}" height="13" rx="6" fill="#6b5a3b"/>`;
+            s += `<rect x="${x + 12}" y="${y}" width="${len - 24}" height="13" rx="6" fill="url(#cbResistor)"/>`;
+            s += `<rect x="${x + 12}" y="${y + 1}" width="${len - 24}" height="2" rx="1" fill="#fff6dd" opacity="0.5"/>`;
+            const bands = ["#6b3a1e", "#1a1a1a", "#c0392b", "#d4a735"];
+            const bx = x + 22,
+              step = (len - 56) / (bands.length - 1);
+            bands.forEach((col, i) => {
+              const bxp = bx + i * step;
+              s += `<rect x="${(bxp - 2).toFixed(1)}" y="${y + 0.6}" width="4" height="11.8" fill="${col}"/>`;
+            });
+            return s;
+          };
+          const via = (x, y) => {
+            const r = 4.6;
+            return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#cbGold)"/>` +
+              `<circle cx="${x}" cy="${y}" r="${(r * 0.44).toFixed(1)}" fill="#04130c"/>` +
+              `<circle cx="${(x - 1.4).toFixed(1)}" cy="${(y - 1.6).toFixed(1)}" r="1" fill="#fff3cf" opacity="0.8"/>`;
+          };
+          const led = (x, y, color, dur, delay, blink) => {
+            const dome = {
+              green: "cbDomeGreen",
+              amber: "cbDomeAmber",
+              red: "cbDomeRed",
+              blue: "cbDomeBlue",
+              yellow: "cbDomeYellow",
+            }[color];
+            const glow = {
+              green: "#4dff88",
+              amber: "#ffb23d",
+              red: "#ff4b3d",
+              blue: "#4bb8ff",
+              yellow: "#e8ff4d",
+            }[color];
+            const core = blink ? "cb-led-core cb-led-blink" : "cb-led-core";
+            const halo = blink ? "cb-led-glow cb-led-blink" : "cb-led-glow";
+            const style = `animation-duration:${dur}s;animation-delay:${delay}s`;
+            return `<g transform="translate(${x},${y})">` +
+              `<circle cx="-2.5" cy="4" r="12" fill="#03110b" opacity="0.6" filter="url(#cbSoft)"/>` +
+              `<circle class="${halo}" r="22" fill="${glow}" fill-opacity="0.55" filter="url(#cbBlur)" style="${style}"/>` +
+              `<circle r="11" fill="#0c1012"/>` +
+              `<circle r="10" fill="url(#cbRing)"/>` +
+              `<circle class="${core}" r="7.6" fill="url(#${dome})" style="${style}"/>` +
+              `<ellipse cx="2.2" cy="-2.6" rx="2.1" ry="1.5" fill="#ffffff" opacity="0.8" transform="rotate(-30 2.2 -2.6)"/>` +
+              `</g>`;
+          };
+
+          /* Copper traces: dark shadow under each line and a thin light edge on top */
+          const tracePaths = [
+            "M -10 10 H 120 L 132 22 V 36",
+            "M 164 8 V 36",
+            "M 206 8 V 36",
+            "M 286 8 V 36",
+            "M 316 8 H 396 V 30",
+            "M 142 46 V 120",
+            "M 204 44 V 126",
+            "M 288 40 V 132",
+            "M 394 40 V 122",
+            "M -10 128 H 142",
+            "M 142 128 H 288 L 300 140 H 398 L 410 128 H 470",
+            "M 204 128 V 142 H 216",
+            "M 100 138 H 204",
+            "M 288 134 H 320 L 332 146",
+            "M -10 182 H 96 L 108 170",
+            "M 96 182 H 194",
+            "M 194 182 V 156",
+            "M 96 182 V 222",
+            "M 142 182 H 300 L 312 194 H 408 L 420 206 H 470",
+            "M 336 172 H 348",
+            "M 330 166 H 340",
+            "M 96 222 H 252 L 264 232 H 460",
+            "M 264 200 V 232",
+            "M 470 118 V 196 L 458 208",
+          ];
+          const traces = tracePaths
+            .map(
+              (d) =>
+                `<path d="${d}" fill="none" stroke="#04150d" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2.2,3)" opacity="0.85"/>` +
+                `<path d="${d}" fill="none" stroke="#17653c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
+                `<path d="${d}" fill="none" stroke="#49c37f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0.9,-1.1)" opacity="0.5"/>`,
+            )
+            .join("");
+          const viaSpots = [
+            [120, 10],
+            [396, 16],
+            [142, 120],
+            [206, 122],
+            [288, 128],
+            [394, 112],
+            [470, 16],
+            [14, 82],
+            [402, 168],
+            [238, 226],
+            [408, 194],
+            [312, 196],
+            [216, 142],
+            [96, 222],
+            [470, 196],
+            [332, 146],
+          ];
+
+          const tile =
+            traces +
+            viaSpots.map(([vx, vy]) => via(vx, vy)).join("") +
+            resistor(250, 160, 88) +
+            [
+              smd(340, 150, 14, 7, false),
+              smd(360, 150, 10, 8, true),
+              smd(378, 150, 14, 7, false),
+              smd(340, 164, 12, 7, true),
+              smd(358, 164, 14, 7, false),
+              smd(380, 164, 10, 8, true),
+            ].join("") +
+            crystal(24, 152, 68, 24) +
+            header(108, 148, 84, 10) +
+            transistor(220, 158) +
+            chip(26, 58, 112, 48, 14, 7.2) +
+            cap(172, 76, 26) +
+            chip(214, 58, 62, 32, 4, 13) +
+            heatsink(298, 34, 88, 66) +
+            terminal(404, 44, 64, 72) +
+            led(32, 34, "green", 2.6, -0.4, true) +
+            led(150, 30, "amber", 3.2, -1.1, false) +
+            led(246, 30, "red", 2.3, -0.7, false) +
+            led(448, 30, "green", 3.0, -1.5, true) +
+            led(448, 130, "amber", 2.8, -0.6, true) +
+            led(56, 188, "green", 2.9, -0.9, false) +
+            led(150, 188, "amber", 2.1, -1.4, false) +
+            led(252, 190, "blue", 3.4, -0.2, true) +
+            led(372, 190, "red", 2.5, -1.7, false);
+
+          const board = document.createElement("div");
+          board.id = "case-board";
+          board.setAttribute("aria-hidden", "true");
+          board.innerHTML =
+            `<svg width="100%" height="100%" focusable="false" aria-hidden="true">` +
+            `<defs>` +
+            `<filter id="cbSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>` +
+            `<filter id="cbBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>` +
+            `<linearGradient id="cbPin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f8fb"/><stop offset="0.5" stop-color="#b9c3ca"/><stop offset="1" stop-color="#6d7880"/></linearGradient>` +
+            `<linearGradient id="cbGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e2a4"/><stop offset="0.5" stop-color="#c9a24c"/><stop offset="1" stop-color="#8a6a2b"/></linearGradient>` +
+            `<linearGradient id="cbChip" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#343a41"/><stop offset="0.45" stop-color="#1e2226"/><stop offset="1" stop-color="#0e1013"/></linearGradient>` +
+            `<linearGradient id="cbHeader" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#30363c"/><stop offset="1" stop-color="#15181b"/></linearGradient>` +
+            `<linearGradient id="cbResistor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d3a4"/><stop offset="0.5" stop-color="#c2aa78"/><stop offset="1" stop-color="#7d6b47"/></linearGradient>` +
+            `<linearGradient id="cbAlu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9eef2"/><stop offset="0.45" stop-color="#a8b1b8"/><stop offset="1" stop-color="#5a636a"/></linearGradient>` +
+            `<linearGradient id="cbAluDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6c757c"/><stop offset="1" stop-color="#2b3136"/></linearGradient>` +
+            `<linearGradient id="cbSilver" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#f6f9fb"/><stop offset="0.4" stop-color="#c2cbd1"/><stop offset="0.75" stop-color="#8b959c"/><stop offset="1" stop-color="#5b646b"/></linearGradient>` +
+            `<linearGradient id="cbTerm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6b45"/><stop offset="1" stop-color="#0c3522"/></linearGradient>` +
+            `<radialGradient id="cbMetalTop" cx="0.36" cy="0.3" r="0.75"><stop offset="0" stop-color="#f4f8fa"/><stop offset="0.45" stop-color="#b7c1c7"/><stop offset="0.8" stop-color="#7c868d"/><stop offset="1" stop-color="#525b62"/></radialGradient>` +
+            `<radialGradient id="cbCapBody" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#3a5878"/><stop offset="0.55" stop-color="#18293d"/><stop offset="1" stop-color="#070f1a"/></radialGradient>` +
+            `<radialGradient id="cbRing" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#eef3f6"/><stop offset="0.55" stop-color="#9aa4ab"/><stop offset="1" stop-color="#4d565c"/></radialGradient>` +
+            `<radialGradient id="cbDomeGreen" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#f2fff4"/><stop offset="0.3" stop-color="#8bff9e"/><stop offset="0.72" stop-color="#22c85a"/><stop offset="1" stop-color="#0a632c"/></radialGradient>` +
+            `<radialGradient id="cbDomeAmber" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.3" stop-color="#ffc15a"/><stop offset="0.72" stop-color="#d97b16"/><stop offset="1" stop-color="#6b3204"/></radialGradient>` +
+            `<radialGradient id="cbDomeRed" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff0ec"/><stop offset="0.3" stop-color="#ff7a63"/><stop offset="0.72" stop-color="#cf2a1c"/><stop offset="1" stop-color="#5c0f08"/></radialGradient>` +
+            `<radialGradient id="cbDomeBlue" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#eef8ff"/><stop offset="0.3" stop-color="#7fc8ff"/><stop offset="0.72" stop-color="#1f7fd6"/><stop offset="1" stop-color="#0a3a6b"/></radialGradient>` +
+            `<radialGradient id="cbDomeYellow" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fbffe0"/><stop offset="0.3" stop-color="#e9ff6b"/><stop offset="0.72" stop-color="#a8c81f"/><stop offset="1" stop-color="#46610a"/></radialGradient>` +
+            `<pattern id="cbTile" width="480" height="240" patternUnits="userSpaceOnUse">${tile}</pattern>` +
+            `</defs>` +
+            `<rect width="100%" height="100%" fill="url(#cbTile)"/>` +
+            `</svg>`;
+          return board;
+        }
+        /* The board sits on the html element, outside the body, so it stays behind the page
+           while the body slides down over it. */
+        caseBoard = buildCaseBoard();
+        document.documentElement.appendChild(caseBoard);
 
         /* Fixed canvases must cover the whole screen, even while mobile browser bars show or hide.
            100vh is the largest viewport height, so the canvases never fall short of the visible screen. */
