@@ -91,12 +91,14 @@
         overscroll-behavior: none;
         -webkit-font-smoothing: antialiased;
         /* springs back up after a pull, and casts a soft shadow into the open case gap */
-        transition: translate 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: 0 -22px 36px -8px rgba(0, 0, 0, 0.65);
       }
-      /* while the finger drags the gap open, follow it without a delay */
+      /* while the finger drags the gap open, follow it without a delay. The transform
+         moves the page on its own layer, so a pull is a cheap composite, not a repaint. */
       body.case-pulling {
         transition: none;
+        will-change: transform;
       }
 
       /* Circuit board inside the computer case. It sits on the html element, behind the page,
@@ -148,7 +150,8 @@
         width: 100%;
         height: 100%;
       }
-      #case-board .cb-led-glow,
+      /* Only the small LED cores blink. The soft halo stays still, so no blurred
+         SVG filter is redrawn each frame while the page moves over the board. */
       #case-board .cb-led-core {
         animation-name: cb-led-pulse;
         animation-timing-function: ease-in-out;
@@ -158,7 +161,6 @@
       #case-board .cb-led-blink {
         animation-name: cb-led-blink;
       }
-      #case-board.is-live .cb-led-glow,
       #case-board.is-live .cb-led-core {
         animation-play-state: running;
       }
@@ -208,7 +210,6 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        #case-board .cb-led-glow,
         #case-board .cb-led-core {
           animation: none;
           opacity: 0.85;
@@ -3648,8 +3649,8 @@
         const CASE_PULL_MAX = 220;
         /* Softens the pull: the gap follows the finger at first, then opens more slowly. */
         const CASE_PULL_SOFT = 220;
-        /* The title monitor appears only after about 100px of circuit board is visible. */
-        const CASE_PULL_OPEN_GAP = 100;
+        /* The title monitor appears only after about 75px of circuit board is visible. */
+        const CASE_PULL_OPEN_GAP = 75;
         /* The gap moves on a spring instead of jumping with each finger sample. While the
            finger drags, a stiff spring follows it closely and smooths the small steps, so
            the pull feels almost direct. When the drag ends or passes the open point, a
@@ -3691,17 +3692,17 @@
         function applyCasePull() {
           if (casePull > 0.05) {
             document.body.classList.add("case-pulling");
-            document.body.style.translate = `0 ${casePull.toFixed(2)}px`;
+            document.body.style.transform = `translate3d(0, ${casePull.toFixed(2)}px, 0)`;
             startCaseBoard();
           } else {
-            document.body.style.translate = "";
+            document.body.style.transform = "";
             document.body.classList.remove("case-pulling");
           }
         }
         function stepCasePull(now) {
           casePullRaf = 0;
           const dt = Math.min(
-            0.032,
+            0.05,
             Math.max(0.001, (now - casePullLast) / 1000),
           );
           casePullLast = now;
@@ -3724,7 +3725,7 @@
             if (casePullVel > 0) casePullVel = 0;
           }
           applyCasePull();
-          /* Show the title only after the board has opened fully (about 100px). A short
+          /* Show the title only after the board has opened fully (about 75px). A short
              pull never reaches this point: it just bounces back up. */
           if (
             !bounce &&
@@ -3824,7 +3825,7 @@
           casePullVel = 0;
           casePullMode = "idle";
           document.body.classList.add("case-pulling");
-          document.body.style.translate = "";
+          document.body.style.transform = "";
           void document.body.offsetWidth;
           document.body.classList.remove("case-pulling");
         }
@@ -3922,6 +3923,20 @@
         let introWheelPull = 0;
         let introWheelTimer = null;
         let lastWheelAt = 0;
+        let wheelPullRecent = [];
+        let wheelPullSlow = 0;
+        let wheelPullCount = 0;
+        function resetWheelSteps() {
+          wheelPullRecent = [];
+          wheelPullSlow = 0;
+          wheelPullCount = 0;
+        }
+        function endWheelPull() {
+          introWheelPull = 0;
+          resetWheelSteps();
+          clearTimeout(introWheelTimer);
+          resetCasePull();
+        }
         window.addEventListener(
           "wheel",
           (e) => {
@@ -3940,25 +3955,50 @@
             const atTop =
               (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
             if (!atTop || dy >= 0 || e.ctrlKey) {
-              if (introWheelPull > 0) {
-                introWheelPull = 0;
-                resetCasePull();
-              }
+              if (introWheelPull > 0) endWheelPull();
               return;
             }
             /* A new pull starts only after the wheel was quiet at the top, and the page has
                rested there. Leftover speed from a fast scroll to the top is ignored. */
             if (introWheelPull === 0) {
               if (quietFor < 140 || now - atTopSince < 100) return;
+              resetWheelSteps();
             }
             if (e.cancelable) e.preventDefault();
-            introWheelPull += -dy;
+            const rawAbs = -dy;
+            /* A mouse wheel click is one big jump (about 100px). Count it as a small
+               step, so one click never opens the gap far. */
+            const isClick = rawAbs >= 40;
+            /* A trackpad keeps sending wheel events after the fingers lift (momentum),
+               and those steps only get smaller. When the steps stay well below the last
+               few steps, the fingers have stopped: release the page instead of letting
+               leftover momentum open the gap more. */
+            if (!isClick) {
+              if (wheelPullCount >= 4) {
+                let recentMax = 0;
+                for (const v of wheelPullRecent)
+                  if (v > recentMax) recentMax = v;
+                if (rawAbs < recentMax * 0.93) {
+                  wheelPullSlow++;
+                  if (wheelPullSlow >= 2) {
+                    endWheelPull();
+                    return;
+                  }
+                } else {
+                  wheelPullSlow = 0;
+                }
+              }
+              wheelPullRecent.push(rawAbs);
+              if (wheelPullRecent.length > 3) wheelPullRecent.shift();
+              wheelPullCount++;
+            }
+            /* The gap follows the real scroll amount with resistance, so a light scroll
+               stays small. A trackpad step counts for 40% of its scroll distance, and a
+               mouse click counts for a fifth, so the pull must be a full, clear drag. */
+            introWheelPull += isClick ? rawAbs * 0.2 : rawAbs * 0.4;
             setCasePull(introWheelPull);
             clearTimeout(introWheelTimer);
-            introWheelTimer = setTimeout(() => {
-              introWheelPull = 0;
-              resetCasePull();
-            }, 200);
+            introWheelTimer = setTimeout(endWheelPull, 200);
           },
           { passive: false },
         );
@@ -4125,11 +4165,10 @@
               yellow: "#e8ff4d",
             }[color];
             const core = blink ? "cb-led-core cb-led-blink" : "cb-led-core";
-            const halo = blink ? "cb-led-glow cb-led-blink" : "cb-led-glow";
             const style = `animation-duration:${dur}s;animation-delay:${delay}s`;
             return `<g transform="translate(${x},${y})">` +
               `<circle cx="-2.5" cy="4" r="12" fill="#03110b" opacity="0.6" filter="url(#cbSoft)"/>` +
-              `<circle class="${halo}" r="22" fill="${glow}" fill-opacity="0.55" filter="url(#cbBlur)" style="${style}"/>` +
+              `<circle class="cb-led-glow" r="22" fill="${glow}" fill-opacity="0.34" filter="url(#cbBlur)"/>` +
               `<circle r="11" fill="#0c1012"/>` +
               `<circle r="10" fill="url(#cbRing)"/>` +
               `<circle class="${core}" r="7.6" fill="url(#${dome})" style="${style}"/>` +
@@ -11138,6 +11177,19 @@
         let lastT = performance.now();
         function frame(now) {
           requestAnimationFrame(frame);
+          /* While the top gap is open (or the title monitor is open), the page is only
+             sliding or covered. Skip the river, animals, birds, storm and audio work, so
+             the pull stays smooth and light on slow devices. */
+          if (
+            introOpen ||
+            casePullMode !== "idle" ||
+            casePull > 0.05 ||
+            casePullTarget > 0 ||
+            casePullIntroPending
+          ) {
+            lastT = now;
+            return;
+          }
           /* Run every animation frame on every device. The old 30 fps cap made the
              animals step while the page scrolled at full speed, which looked like jitter. */
           const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
