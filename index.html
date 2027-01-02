@@ -3656,22 +3656,18 @@
         /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
            gap that shows the circuit board inside the computer case. The gap opens only when
            the pull starts at the top of the page. */
-        const CASE_PULL_OPEN_GAP = 75; // px the page must move to open the title monitor
-        const CASE_PULL_EXTRA = 70; // most it can stretch beyond the open gap
-        const CASE_PULL_SOFT = 140; // bigger = stiffer stretch past 75px
-        const CASE_PULL_MAX = CASE_PULL_OPEN_GAP + CASE_PULL_EXTRA;
-        /* After release the page springs back up like elastic. The monitor opens only after
-           the page is fully back up. */
-        const PULL_BOUNCE_STIFF = 340;
-        const PULL_BOUNCE_DAMP = 35;
+        const CASE_PULL_OPEN_GAP = 100; // px the page must move to open the title monitor
+        const CASE_PULL_MAX = 150; // px the page can move down at most
+        /* After release the page goes back up one time and stays still: no bounce. The
+           monitor opens only after the page is fully back up. */
+        const PULL_RETURN_MS = 340;
         const PULL_INTRO_BEAT_MS = 90;
         let casePull = 0; // gap shown now, in px
-        let casePullRaw = 0; // how far the pull has moved, before the stretch is softened
-        let casePullTarget = 0; // gap the spring heads to (0 while bouncing back)
-        let casePullVel = 0; // gap speed, px per second
+        let casePullRaw = 0; // how far the pull has moved, before the 150px cap
+        let casePullFrom = 0; // gap when the page was let go, in px
+        let casePullStart = 0; // time the way back began, in ms
         let casePullRaf = 0;
-        let casePullLast = 0;
-        let casePullMode = "idle"; // "idle" | "track" | "bounce"
+        let casePullMode = "idle"; // "idle" | "track" | "return"
         let casePullIntroPending = false;
         let casePullIntroTimer = 0;
         let caseBoard = null;
@@ -3706,65 +3702,44 @@
         }
         function stepCasePull(now) {
           casePullRaf = 0;
-          const dt = Math.min(
-            0.05,
-            Math.max(0.001, (now - casePullLast) / 1000),
+          const k = Math.min(
+            1,
+            Math.max(0, (now - casePullStart) / PULL_RETURN_MS),
           );
-          casePullLast = now;
-          /* small steps keep the spring stable when a frame is late */
-          const steps = Math.max(1, Math.ceil(dt / 0.004));
-          const h = dt / steps;
-          for (let i = 0; i < steps; i++) {
-            const a =
-              -PULL_BOUNCE_STIFF * (casePull - casePullTarget) -
-              PULL_BOUNCE_DAMP * casePullVel;
-            casePullVel += a * h;
-            casePull += casePullVel * h;
-          }
-          if (casePull < 0) {
+          /* one smooth way back to the top: quick start, soft stop, never a bounce */
+          const eased = 1 - Math.pow(1 - k, 3);
+          casePull = casePullFrom * (1 - eased);
+          if (k >= 1 || casePull <= 0.05) {
             casePull = 0;
-            if (casePullVel < 0) casePullVel = 0;
-          }
-          applyCasePull();
-          const atRest =
-            Math.abs(casePull - casePullTarget) < 0.25 &&
-            Math.abs(casePullVel) < 4;
-          if (atRest) {
-            casePullVel = 0;
+            applyCasePull();
             finishCaseBounce();
             return;
           }
+          applyCasePull();
           casePullRaf = requestAnimationFrame(stepCasePull);
         }
         function startCasePullLoop() {
           if (casePullRaf) return;
-          casePullLast = performance.now();
+          casePullStart = performance.now();
           casePullRaf = requestAnimationFrame(stepCasePull);
         }
-        /* Follows your pull 1:1 up to 75px, then gets stiffer. The most the page can
-           stretch beyond the open gap is 70px. */
+        /* Follows your pull 1:1 and stops at 150px, so the board can show 100 to 150px
+           before you let go. */
         function setCasePull(raw) {
           if (casePullIntroPending) return;
           if (casePullRaf) {
             cancelAnimationFrame(casePullRaf);
             casePullRaf = 0;
           }
-          const over = raw - CASE_PULL_OPEN_GAP;
           casePullRaw = raw;
-          casePull =
-            over <= 0
-              ? Math.max(0, raw)
-              : CASE_PULL_OPEN_GAP +
-                CASE_PULL_EXTRA * (1 - Math.exp(-over / CASE_PULL_SOFT));
-          casePullTarget = casePull;
-          casePullVel = 0;
+          casePull = Math.min(CASE_PULL_MAX, Math.max(0, raw));
           casePullMode = "track";
           applyCasePull();
         }
         function startCaseBounce() {
-          if (casePullMode === "bounce") return;
-          casePullMode = "bounce";
-          casePullTarget = 0;
+          if (casePullMode === "return") return;
+          casePullMode = "return";
+          casePullFrom = casePull;
           if (casePull <= 0.25) {
             casePull = 0;
             finishCaseBounce();
@@ -3777,8 +3752,7 @@
           casePullRaf = 0;
           casePull = 0;
           casePullRaw = 0;
-          casePullTarget = 0;
-          casePullVel = 0;
+          casePullFrom = 0;
           casePullMode = "idle";
           applyCasePull();
           stopCaseBoardSoon();
@@ -3791,8 +3765,8 @@
             }, PULL_INTRO_BEAT_MS);
           }
         }
-        /* The pull only counts when the page is let go after passing 75px. Before that it
-           just springs back up. */
+        /* The pull only counts when the page is let go after passing 100px. Before that it
+           just goes back up. */
         function releaseCasePull(cancelled) {
           if (!cancelled && casePullRaw >= CASE_PULL_OPEN_GAP)
             casePullIntroPending = true;
@@ -3808,8 +3782,7 @@
           casePullRaf = 0;
           casePull = 0;
           casePullRaw = 0;
-          casePullTarget = 0;
-          casePullVel = 0;
+          casePullFrom = 0;
           casePullMode = "idle";
           document.body.classList.add("case-pulling");
           document.body.style.transform = "";
@@ -4061,8 +4034,8 @@
             introWheelPull += isClick ? rawAbs * 0.2 : rawAbs;
             setCasePull(introWheelPull);
             clearTimeout(introWheelTimer);
-            /* Letting go: the page snaps back up. The pull counts only if it reached
-               75px. A short pause keeps the gap, so a slow drag is not cut off. */
+            /* Letting go: the page goes back up. The pull counts only if it reached
+               100px. A short pause keeps the gap, so a slow drag is not cut off. */
             introWheelTimer = setTimeout(() => stopWheelPull(false), 300);
           },
           { passive: false },
@@ -11345,7 +11318,6 @@
             introOpen ||
             casePullMode !== "idle" ||
             casePull > 0.05 ||
-            casePullTarget > 0 ||
             casePullIntroPending
           ) {
             lastT = now;
