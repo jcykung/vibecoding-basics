@@ -67,8 +67,15 @@
           system-ui,
           -apple-system,
           sans-serif;
-        /* match the top of the meadow so the page edge stays calm on any overscroll */
-        background-color: #f4f7ee;
+        /* Pulling past the top of the page opens a gap that shows the inside of a computer case:
+           a green circuit board under the page. The body slides down over it (see setCasePull). */
+        background-color: #0b1c14;
+        background-image:
+          linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 96px),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140' viewBox='0 0 240 140'%3E%3Crect width='240' height='140' fill='%230b1c14'/%3E%3Cg fill='none' stroke='%231f5f42' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 20h58l22 20h50'/%3E%3Cpath d='M240 26h-48l-22 20v34'/%3E%3Cpath d='M22 140v-40l24-24h34'/%3E%3Cpath d='M110 140v-24l20-20h40'/%3E%3Cpath d='M0 70h26l20-20'/%3E%3Cpath d='M150 0v22l18 18'/%3E%3Cpath d='M200 140v-30l-20-20'/%3E%3Cpath d='M70 0v28'/%3E%3Cpath d='M214 60h26'/%3E%3C/g%3E%3Cg fill='%23c9a24c'%3E%3Ccircle cx='130' cy='40' r='3.2'/%3E%3Ccircle cx='170' cy='80' r='3.2'/%3E%3Ccircle cx='46' cy='76' r='2.7'/%3E%3Ccircle cx='130' cy='96' r='2.7'/%3E%3Ccircle cx='26' cy='70' r='3'/%3E%3Ccircle cx='168' cy='40' r='2.8'/%3E%3Ccircle cx='70' cy='28' r='2.6'/%3E%3Ccircle cx='214' cy='60' r='3'/%3E%3C/g%3E%3Cg fill='%23123024' stroke='%232b7a52' stroke-width='1.5'%3E%3Crect x='86' y='52' width='38' height='28' rx='3'/%3E%3Crect x='140' y='104' width='28' height='20' rx='3'/%3E%3Crect x='36' y='10' width='24' height='16' rx='2'/%3E%3C/g%3E%3Cg fill='%23d5b25c'%3E%3Crect x='90' y='48' width='4' height='4'/%3E%3Crect x='101' y='48' width='4' height='4'/%3E%3Crect x='112' y='48' width='4' height='4'/%3E%3Crect x='90' y='80' width='4' height='4'/%3E%3Crect x='101' y='80' width='4' height='4'/%3E%3Crect x='112' y='80' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: no-repeat, repeat;
+        background-size: 100% 120px, 240px 140px;
+        background-position: top left, top left;
         color: var(--forest-deep);
         /* clip (not hidden) keeps horizontal overflow out of the page without making
            the body a scroll box, so the sticky river layer can stick to the screen */
@@ -83,6 +90,13 @@
         overflow-x: clip;
         overscroll-behavior: none;
         -webkit-font-smoothing: antialiased;
+        /* springs back up after a pull, and casts a soft shadow into the open case gap */
+        transition: translate 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 -22px 36px -8px rgba(0, 0, 0, 0.65);
+      }
+      /* while the finger drags the gap open, follow it without a delay */
+      body.case-pulling {
+        transition: none;
       }
 
       h1,
@@ -622,8 +636,9 @@
         width: min(92vw, 1040px);
         height: min(84vh, 680px);
         max-height: calc(100vh - 24px);
-        padding: clamp(20px, 2.8vw, 32px) clamp(12px, 2.4vw, 28px) 0;
-        border-radius: clamp(18px, 2.8vw, 36px);
+        padding: clamp(20px, 2.8vw, 32px) clamp(12px, 2.4vw, 28px)
+          clamp(28px, 3.8vw, 46px);
+        border-radius: clamp(36px, 6.4vw, 78px);
         background: linear-gradient(
           150deg,
           #efeae0 0%,
@@ -709,7 +724,7 @@
         min-height: 0;
         margin-top: clamp(6px, 1.2vw, 12px);
         padding: clamp(10px, 1.7vw, 20px);
-        border-radius: clamp(14px, 2.4vw, 30px);
+        border-radius: clamp(30px, 5.6vw, 66px);
         background: linear-gradient(
           160deg,
           #b7b0a0 0%,
@@ -731,7 +746,9 @@
         align-items: center;
         justify-content: center;
         padding: clamp(10px, 2.2vw, 28px);
-        border-radius: clamp(16px, 2.6vw, 30px);
+        /* big corner radius gives the rounded tube face */
+        border-radius: clamp(22px, 4.2vw, 48px);
+        isolation: isolate;
         background: radial-gradient(
           ellipse at 50% 44%,
           #134323 0%,
@@ -742,6 +759,8 @@
         box-shadow:
           inset 0 0 38px rgba(0, 0, 0, 0.95),
           inset 0 0 120px rgba(70, 255, 140, 0.14),
+          inset 0 3px 4px rgba(226, 255, 238, 0.2),
+          inset 0 -8px 16px rgba(0, 0, 0, 0.55),
           0 0 0 2px #2b2822,
           0 0 0 4px rgba(255, 255, 255, 0.12);
         color: #86ffa6;
@@ -781,6 +800,53 @@
           );
         z-index: 3;
       }
+      /* Glare that bends with the glass: a wide sheen over the top-left curve, a
+         diagonal reflection band and a soft glow at the bottom edge. */
+      #intro-crt .crt-glare {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        pointer-events: none;
+        border-radius: inherit;
+        background:
+          radial-gradient(
+            ellipse 74% 46% at 33% 13%,
+            rgba(228, 255, 238, 0.38) 0%,
+            rgba(228, 255, 238, 0.14) 34%,
+            rgba(228, 255, 238, 0) 68%
+          ),
+          linear-gradient(
+            116deg,
+            rgba(255, 255, 255, 0) 24%,
+            rgba(236, 255, 242, 0.17) 32%,
+            rgba(236, 255, 242, 0.05) 40%,
+            rgba(255, 255, 255, 0) 47%
+          ),
+          radial-gradient(
+            ellipse 88% 70% at 50% 114%,
+            rgba(150, 255, 190, 0.18) 0%,
+            rgba(150, 255, 190, 0) 55%
+          );
+        mix-blend-mode: screen;
+      }
+      #intro-crt .crt-glare::before {
+        content: "";
+        position: absolute;
+        left: 6%;
+        top: 5%;
+        width: 38%;
+        height: 31%;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse at 34% 30%,
+          rgba(242, 255, 248, 0.5) 0%,
+          rgba(242, 255, 248, 0.16) 42%,
+          rgba(242, 255, 248, 0) 72%
+        );
+        transform: rotate(-14deg);
+        filter: blur(6px);
+        opacity: 0.7;
+      }
       #intro-crt .crt-content {
         position: relative;
         z-index: 1;
@@ -800,21 +866,6 @@
           0 0 4px rgba(105, 255, 155, 0.95),
           0 0 16px rgba(55, 255, 120, 0.55);
         animation: crt-flicker 4.5s steps(1, end) infinite;
-      }
-      #intro-crt .crt-apple {
-        flex: none;
-        width: clamp(22px, 4.2vh, 40px);
-        height: clamp(22px, 4.2vh, 40px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        filter: drop-shadow(0 0 6px rgba(95, 255, 150, 0.85));
-      }
-      #intro-crt .crt-apple svg {
-        width: 100%;
-        height: 100%;
-        display: block;
-        overflow: visible;
       }
       #intro-crt .crt-wide-title,
       #intro-crt .crt-narrow-title {
@@ -913,35 +964,16 @@
           opacity: 0.92;
         }
       }
-      #intro-crt .crt-chin {
-        flex: none;
-        height: clamp(24px, 3.4vw, 38px);
+      /* Knobs and power light sit on the monitor case itself, below the screen */
+      #intro-crt .crt-controls {
+        position: absolute;
+        right: clamp(26px, 4.6vw, 58px);
+        bottom: clamp(9px, 1.5vw, 18px);
         display: flex;
         align-items: center;
-        gap: clamp(8px, 1.6vw, 20px);
-        padding: 0 clamp(18px, 3vw, 34px);
-        border-radius: 0 0 clamp(16px, 2.6vw, 32px) clamp(16px, 2.6vw, 32px);
-        background: linear-gradient(
-          180deg,
-          #d8d1c1 0%,
-          #c3bcac 55%,
-          #a7a191 100%
-        );
-        box-shadow:
-          inset 0 2px 0 rgba(255, 255, 255, 0.55),
-          inset 0 -5px 10px rgba(0, 0, 0, 0.25);
-      }
-      #intro-crt .crt-slot {
-        width: clamp(36px, 8vw, 86px);
-        height: clamp(4px, 0.6vw, 7px);
-        border-radius: 2px;
-        background: #3a352d;
-        box-shadow:
-          inset 0 1px 2px rgba(0, 0, 0, 0.8),
-          0 1px 0 rgba(255, 255, 255, 0.35);
+        gap: clamp(7px, 1.2vw, 14px);
       }
       #intro-crt .crt-knobs {
-        margin-left: auto;
         display: flex;
         gap: clamp(6px, 1vw, 12px);
       }
@@ -984,10 +1016,6 @@
         #intro-crt .crt-press {
           font-size: clamp(9px, 1.6vw, 14px);
           margin-top: 3px;
-        }
-        #intro-crt .crt-apple {
-          width: clamp(18px, 3vh, 26px);
-          height: clamp(18px, 3vh, 26px);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -3326,51 +3354,6 @@
         <div class="crt-bezel">
           <div class="crt-screen">
             <div class="crt-content">
-              <div class="crt-apple" aria-hidden="true">
-                <svg
-                  viewBox="0 0 64 64"
-                  xmlns="http://www.w3.org/2000/svg"
-                  focusable="false"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M32.6 17.2C32.6 13.8 33.6 11.6 35.4 9.8"
-                    fill="none"
-                    stroke="#c9ffd8"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                  />
-                  <path
-                    d="M34.6 14.6C37.4 9.6 43.8 9.4 46.4 11.2C45 15.6 39.6 18 34.6 14.6Z"
-                    fill="#c9ffd8"
-                  />
-                  <path
-                    d="M32 19.2C29 19.2 27.2 17 23.2 17C16.4 17 12 22 12 29.6C12 39.6 19.6 54 27.8 55.6C30.2 56 31.8 54.4 32 54.4C32.2 54.4 33.8 56 36.2 55.6C44.4 54 52 39.6 52 29.6C52 22 47.6 17 40.8 17C36.8 17 35 19.2 32 19.2Z"
-                    fill="#6dff9a"
-                  />
-                  <circle
-                    cx="24.4"
-                    cy="33.2"
-                    r="7.2"
-                    fill="none"
-                    stroke="#04170b"
-                    stroke-width="2.8"
-                  />
-                  <circle
-                    cx="39.6"
-                    cy="33.2"
-                    r="7.2"
-                    fill="none"
-                    stroke="#04170b"
-                    stroke-width="2.8"
-                  />
-                  <path
-                    d="M31.6 33.2H32.4"
-                    stroke="#04170b"
-                    stroke-width="2.8"
-                  />
-                </svg>
-              </div>
               <div class="crt-wide-title">
                 <pre class="crt-ascii crt-ascii-wide">░██    ░██ ░██░██                        ░██████                    ░██ ░██
 ░██    ░██    ░██                       ░██   ░██                   ░██
@@ -3415,13 +3398,13 @@
                 ></span>
               </div>
             </div>
+            <span class="crt-glare" aria-hidden="true"></span>
           </div>
         </div>
-        <div class="crt-chin" aria-hidden="true">
-          <span class="crt-slot"></span>
+        <span class="crt-controls" aria-hidden="true">
           <span class="crt-knobs"><span></span><span></span></span>
           <span class="crt-led"></span>
-        </div>
+        </span>
       </div>
     </div>
 
@@ -3468,6 +3451,7 @@
         function openIntro() {
           if (!introCrt || introOpen) return;
           if (Date.now() < introCooldownUntil) return;
+          snapCasePull();
           introOpen = true;
           clearTimeout(introCloseTimer);
           introCrt.classList.remove("is-closing");
@@ -3498,6 +3482,41 @@
             closeIntro();
           });
         }
+        /* Rubber band at the top: pulling down past the top slides the whole page down
+           and opens a gap that shows the circuit board inside the computer case.
+           The title monitor appears only after the gap is open far enough. */
+        const CASE_PULL_MAX = 132;
+        const CASE_PULL_OPEN = 170;
+        let casePull = 0;
+        function setCasePull(raw) {
+          /* the gap opens with resistance, so it moves less and less as you pull */
+          const next =
+            raw <= 0 ? 0 : CASE_PULL_MAX * (1 - Math.exp(-raw / 150));
+          if (next > 0.4) {
+            casePull = next;
+            document.body.classList.add("case-pulling");
+            document.body.style.translate = `0 ${next.toFixed(1)}px`;
+          } else {
+            resetCasePull();
+          }
+        }
+        function resetCasePull() {
+          if (casePull === 0 && !document.body.style.translate) return;
+          casePull = 0;
+          /* drop the drag class first, so the page springs back up smoothly */
+          document.body.classList.remove("case-pulling");
+          document.body.style.translate = "";
+        }
+        function snapCasePull() {
+          /* close the gap at once, before the fixed title monitor is shown */
+          if (casePull === 0 && !document.body.style.translate) return;
+          casePull = 0;
+          document.body.classList.add("case-pulling");
+          document.body.style.translate = "";
+          void document.body.offsetWidth;
+          document.body.classList.remove("case-pulling");
+        }
+
         let topPullY = 0;
         let topIntroPull = 0;
         let introTouchY = 0;
@@ -3516,6 +3535,7 @@
           "touchend",
           () => {
             topIntroPull = 0;
+            resetCasePull();
           },
           { passive: true },
         );
@@ -3523,6 +3543,7 @@
           "touchcancel",
           () => {
             topIntroPull = 0;
+            resetCasePull();
           },
           { passive: true },
         );
@@ -3546,12 +3567,14 @@
             if (atTop && y > topPullY) {
               e.preventDefault();
               topIntroPull += y - topPullY;
-              if (topIntroPull > 70) {
+              setCasePull(topIntroPull);
+              if (topIntroPull > CASE_PULL_OPEN) {
                 topIntroPull = 0;
                 openIntro();
               }
-            } else if (!atTop) {
+            } else if (topIntroPull > 0) {
               topIntroPull = 0;
+              resetCasePull();
             }
             topPullY = y;
           },
@@ -3568,12 +3591,17 @@
             }
             const atTop =
               (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            if (!atTop || e.deltaY >= 0) {
-              introWheelPull = 0;
+            if (!atTop || e.deltaY >= 0 || e.ctrlKey) {
+              if (introWheelPull > 0) {
+                introWheelPull = 0;
+                resetCasePull();
+              }
               return;
             }
+            if (e.cancelable) e.preventDefault();
             introWheelPull += -e.deltaY;
-            if (introWheelPull > 90) {
+            setCasePull(introWheelPull);
+            if (introWheelPull > CASE_PULL_OPEN) {
               introWheelPull = 0;
               openIntro();
               return;
@@ -3581,9 +3609,10 @@
             clearTimeout(introWheelTimer);
             introWheelTimer = setTimeout(() => {
               introWheelPull = 0;
-            }, 260);
+              resetCasePull();
+            }, 220);
           },
-          { passive: true },
+          { passive: false },
         );
 
         /* Fixed canvases must cover the whole screen, even while mobile browser bars show or hide.
@@ -3638,13 +3667,20 @@
           if (reduceMotion) return;
           const vh =
             window.innerHeight || document.documentElement.clientHeight;
-          const depth = clamp(vh * 0.15, 40, 128);
+          /* Foreground boxes move much faster than the ground (3.5x the difference it had before). */
+          const depth = clamp(vh * 0.32, 96, 300);
           for (const el of parallaxItems) {
             const r = el.getBoundingClientRect();
-            if (r.bottom < -160 || r.top > vh + 160) continue;
-            const center = r.top + r.height / 2;
+            /* the box is already shifted by its last parallax offset: take that out,
+               so the speed stays steady and the boxes never feed back into their own position */
+            const prev = el._parallaxY || 0;
+            const top = r.top - prev;
+            if (top + r.height < -160 || top > vh + 160) continue;
+            const center = top + r.height / 2;
             const rel = clamp((center - vh / 2) / vh, -1, 1);
-            el.style.translate = `0 ${(rel * depth).toFixed(1)}px`;
+            const y = rel * depth;
+            el._parallaxY = y;
+            el.style.translate = `0 ${y.toFixed(1)}px`;
           }
         }
         function queueParallax() {
@@ -3659,7 +3695,7 @@
         /* Middle-layer parallax helper for birds, butterflies and storm clouds. */
         function middleDepth(vh) {
           if (reduceMotion) return 0;
-          return clamp(vh * 0.075, 18, 66);
+          return clamp(vh * 0.16, 38, 150);
         }
         function middleOffset(screenY, vh) {
           const depth = middleDepth(vh);
@@ -10426,8 +10462,8 @@
         let lastT = performance.now();
         function frame(now) {
           requestAnimationFrame(frame);
-          /* Low-memory devices can skip frames: cap the loop near 30 fps. */
-          if (lowMemory && now - lastT < 32) return;
+          /* Run every animation frame on every device. The old 30 fps cap made the
+             animals step while the page scrolled at full speed, which looked like jitter. */
           const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
           lastT = now;
           const t = now / 1000;
