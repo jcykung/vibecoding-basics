@@ -2105,16 +2105,130 @@
                 <h3
                   class="font-display text-2xl font-semibold text-emerald-950"
                 >
-                  Step 3: Embed the App on a Full Page in Google Sites
+                  Step 3: Save a Backup and Add the App to Google Sites
                 </h3>
                 <p class="text-sm text-emerald-950/90 leading-relaxed">
-                  Use the buttons or the step numbers to move through the eight
-                  screenshots. Click any screenshot to see it larger.
+                  First, export the code and keep a backup in
+                  <a
+                    href="https://drive.google.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    ><strong>Google Drive</strong></a
+                  >. Then pick one way to put the app on
+                  <a
+                    href="https://sites.google.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline text-sky-700 font-medium hover:text-sky-900"
+                    ><strong>Google Sites</strong></a
+                  >: 3A is the easy way. 3B puts many apps on one site.
                 </p>
 
-                <!-- Google Sites step slideshow -->
-                <div id="sites-steps">
-                  <div class="slide-deck">
+                <!-- Step 3 buttons: backup, 3A export, 3B embed steps -->
+                <div id="s3-modes">
+                  <div class="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      data-mode="0"
+                      class="s3-mode-tab rounded-full px-3.5 py-1.5 text-xs font-semibold bg-emerald-900 text-white cursor-pointer"
+                    >
+                      1. Backup code
+                    </button>
+                    <button
+                      type="button"
+                      data-mode="1"
+                      class="s3-mode-tab rounded-full px-3.5 py-1.5 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      3A. Export to Google Sites
+                    </button>
+                    <button
+                      type="button"
+                      data-mode="2"
+                      class="s3-mode-tab rounded-full px-3.5 py-1.5 text-xs font-semibold bg-emerald-100 text-emerald-900 hover:bg-emerald-200 cursor-pointer"
+                    >
+                      3B. Embed steps (8)
+                    </button>
+                  </div>
+
+                  <div class="slide-deck mt-3">
+                    <!-- Mode 0: backup by exporting the code -->
+                    <div class="s3-mode-slide space-y-3">
+                      <h4
+                        class="font-display text-lg font-semibold text-emerald-950"
+                      >
+                        Save a backup: Export the code
+                      </h4>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        In Gemini Canvas, click <strong>Export</strong>, then
+                        click <strong>Download code</strong>. Move the file into
+                        your Google Drive backup folder. Add the date to the
+                        file name, so you can find it later.
+                      </p>
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/export-code.gif"
+                          class="shot"
+                          alt="Animated GIF of the Gemini Canvas Export menu: the cursor opens Export and clicks Download code"
+                          data-caption="Backup: In Gemini Canvas, click Export, then click Download code. Put the downloaded code file in your Google Drive backup folder."
+                          width="741"
+                          height="534"
+                          loading="lazy"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Mode 1: Step 3A, Export > Google Sites -->
+                    <div class="s3-mode-slide is-hidden-slide space-y-3">
+                      <h4
+                        class="font-display text-lg font-semibold text-emerald-950"
+                      >
+                        Step 3A: Export straight to Google Sites
+                      </h4>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        This is the easy way. In Gemini Canvas, click
+                        <strong>Export</strong>, then click
+                        <strong>Google Sites</strong>. Gemini makes a new Google
+                        Site and puts your app on it for you. In the message,
+                        click <strong>Open Google Site</strong>. Then go to Step
+                        4: click <strong>Publish</strong> and share the link in
+                        Google Classroom.
+                      </p>
+                      <div class="sites-step-frame">
+                        <img
+                          src="assets/add-to-sites.gif"
+                          class="shot"
+                          alt="Animated GIF of the Gemini Canvas Export menu: the cursor clicks Google Sites, then Open Google Site appears"
+                          data-caption="Step 3A: In Gemini Canvas, click Export, then click Google Sites. Gemini makes a new Google Site with your app already on it. Click Open Google Site to finish."
+                          width="741"
+                          height="534"
+                          loading="lazy"
+                        />
+                      </div>
+                      <p class="text-xs text-emerald-900/80">
+                        <strong>Note:</strong> 3A makes a
+                        <strong>separate website for each app</strong>. Each app
+                        has its own link. This can be the better choice. If you
+                        want many apps on one home site, use 3B.
+                      </p>
+                    </div>
+
+                    <!-- Mode 2: Step 3B, eight full-page embed steps -->
+                    <div
+                      id="sites-steps"
+                      class="s3-mode-slide is-hidden-slide space-y-3"
+                    >
+                      <h4
+                        class="font-display text-lg font-semibold text-emerald-950"
+                      >
+                        Step 3B: Add many apps to one Google Sites page
+                      </h4>
+                      <p class="text-sm text-emerald-950/90 leading-relaxed">
+                        Use these eight steps for the same Google Sites home.
+                        Click the buttons or the step numbers to move through
+                        them. Click any screenshot to see it larger.
+                      </p>
+                      <div class="slide-deck">
                     <!-- Step 1: Pages tab -->
                     <div class="sites-step-slide space-y-3" data-step="0">
                       <div class="sites-step-frame">
@@ -2377,18 +2491,8 @@
                     </button>
                   </div>
                 </div>
-                <!-- EDITABLE NOTE -->
-                <p class="text-xs text-emerald-900/80">
-                  Tip: also save a dated copy of the code in your
-                  <a
-                    href="https://drive.google.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="underline text-sky-700 font-medium hover:text-sky-900"
-                    ><strong>Google Drive</strong></a
-                  >
-                  backup folder.
-                </p>
+                  </div>
+                </div>
               </div>
 
               <!-- SLIDE 4 -->
@@ -2995,6 +3099,36 @@
         sitesStepTabs.forEach((tab) =>
           tab.addEventListener("click", () =>
             showSitesStep(Number(tab.dataset.step)),
+          ),
+        );
+
+        /* =================================================================
+         3b2. STEP 3 MODE SWITCHER (backup, 3A export, 3B embed steps)
+         ================================================================= */
+        const step3ModeSlides = Array.from(
+          document.querySelectorAll(".s3-mode-slide"),
+        );
+        const step3ModeTabs = Array.from(
+          document.querySelectorAll(".s3-mode-tab"),
+        );
+        function showStep3Mode(index) {
+          if (!step3ModeSlides.length) return;
+          step3ModeSlides.forEach((s, i) =>
+            s.classList.toggle("is-hidden-slide", i !== index),
+          );
+          step3ModeTabs.forEach((t, i) => {
+            const active = i === index;
+            t.classList.toggle("bg-emerald-900", active);
+            t.classList.toggle("text-white", active);
+            t.classList.toggle("bg-emerald-100", !active);
+            t.classList.toggle("text-emerald-900", !active);
+            if (active) t.setAttribute("aria-current", "step");
+            else t.removeAttribute("aria-current");
+          });
+        }
+        step3ModeTabs.forEach((tab) =>
+          tab.addEventListener("click", () =>
+            showStep3Mode(Number(tab.dataset.mode)),
           ),
         );
 
