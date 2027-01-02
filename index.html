@@ -3923,17 +3923,18 @@
         let introWheelPull = 0;
         let introWheelTimer = null;
         let lastWheelAt = 0;
-        let wheelPullRecent = [];
-        let wheelPullSlow = 0;
-        let wheelPullCount = 0;
-        function resetWheelSteps() {
-          wheelPullRecent = [];
-          wheelPullSlow = 0;
-          wheelPullCount = 0;
+        /* Recent wheel step sizes (in pixels) of the current wheel gesture. They show the
+           shrinking steps of a trackpad's leftover momentum after the fingers lift. */
+        let wheelRecent = [];
+        let wheelSlow = 0;
+        let wheelBlocked = false;
+        function resetWheelSeq() {
+          wheelRecent = [];
+          wheelSlow = 0;
+          wheelBlocked = false;
         }
-        function endWheelPull() {
+        function stopWheelPull() {
           introWheelPull = 0;
-          resetWheelSteps();
           clearTimeout(introWheelTimer);
           resetCasePull();
         }
@@ -3952,53 +3953,58 @@
             const dy =
               e.deltaY *
               (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-            const atTop =
-              (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            if (!atTop || dy >= 0 || e.ctrlKey) {
-              if (introWheelPull > 0) endWheelPull();
+            /* A gap of 50ms or more between wheel events means a new gesture began. */
+            if (quietFor >= 50) resetWheelSeq();
+            if (dy >= 0 || e.ctrlKey) {
+              resetWheelSeq();
+              if (introWheelPull > 0) stopWheelPull();
               return;
             }
-            /* A new pull starts only after the wheel was quiet at the top, and the page has
-               rested there. Leftover speed from a fast scroll to the top is ignored. */
-            if (introWheelPull === 0) {
-              if (quietFor < 140 || now - atTopSince < 100) return;
-              resetWheelSteps();
+            const atTop =
+              (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+            const rawAbs = -dy;
+            /* Trackpad momentum keeps sending wheel events after the fingers lift, with
+               steps that keep getting smaller. When this step falls well below the last
+               few steps, it is leftover momentum, not a pull. Remember that, so the rest
+               of the momentum cannot start a pull either. A new, steady drag clears it. */
+            if (wheelRecent.length >= 5) {
+              let recentMax = 0;
+              for (const v of wheelRecent) if (v > recentMax) recentMax = v;
+              if (rawAbs < recentMax * 0.94) wheelSlow++;
+              else wheelSlow = 0;
+            } else {
+              wheelSlow = 0;
+            }
+            wheelRecent.push(rawAbs);
+            if (wheelRecent.length > 5) wheelRecent.shift();
+            if (wheelSlow >= 2) wheelBlocked = true;
+            else if (wheelSlow === 0) wheelBlocked = false;
+            if (!atTop) {
+              if (introWheelPull > 0) stopWheelPull();
+              return;
             }
             if (e.cancelable) e.preventDefault();
-            const rawAbs = -dy;
+            if (wheelBlocked) {
+              if (introWheelPull > 0) stopWheelPull();
+              return;
+            }
+            /* The page must have rested at the top for a moment. Fast scroll momentum
+               that carries the page to the top is ignored, and the momentum check above
+               gets enough steps to see that the scroll is slowing down. */
+            if (introWheelPull === 0 && now - atTopSince < 100) return;
             /* A mouse wheel click is one big jump (about 100px). Count it as a small
                step, so one click never opens the gap far. */
             const isClick = rawAbs >= 40;
-            /* A trackpad keeps sending wheel events after the fingers lift (momentum),
-               and those steps only get smaller. When the steps stay well below the last
-               few steps, the fingers have stopped: release the page instead of letting
-               leftover momentum open the gap more. */
-            if (!isClick) {
-              if (wheelPullCount >= 4) {
-                let recentMax = 0;
-                for (const v of wheelPullRecent)
-                  if (v > recentMax) recentMax = v;
-                if (rawAbs < recentMax * 0.93) {
-                  wheelPullSlow++;
-                  if (wheelPullSlow >= 2) {
-                    endWheelPull();
-                    return;
-                  }
-                } else {
-                  wheelPullSlow = 0;
-                }
-              }
-              wheelPullRecent.push(rawAbs);
-              if (wheelPullRecent.length > 3) wheelPullRecent.shift();
-              wheelPullCount++;
-            }
             /* The gap follows the real scroll amount with resistance, so a light scroll
                stays small. A trackpad step counts for 40% of its scroll distance, and a
                mouse click counts for a fifth, so the pull must be a full, clear drag. */
             introWheelPull += isClick ? rawAbs * 0.2 : rawAbs * 0.4;
             setCasePull(introWheelPull);
             clearTimeout(introWheelTimer);
-            introWheelTimer = setTimeout(endWheelPull, 200);
+            introWheelTimer = setTimeout(() => {
+              introWheelPull = 0;
+              resetCasePull();
+            }, 200);
           },
           { passive: false },
         );
