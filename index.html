@@ -67,17 +67,21 @@
           system-ui,
           -apple-system,
           sans-serif;
-        background-color: var(--parchment);
+        /* match the top of the meadow so the page edge stays calm on any overscroll */
+        background-color: #f4f7ee;
         color: var(--forest-deep);
         /* clip (not hidden) keeps horizontal overflow out of the page without making
            the body a scroll box, so the sticky river layer can stick to the screen */
         overflow-x: hidden;
         overflow-x: clip;
+        /* no pull-down bounce and no pull-to-refresh at the top of the page */
+        overscroll-behavior: none;
       }
 
       body {
         overflow-x: hidden;
         overflow-x: clip;
+        overscroll-behavior: none;
         -webkit-font-smoothing: antialiased;
       }
 
@@ -315,6 +319,16 @@
         height: 100vh;
         pointer-events: none;
         z-index: 18;
+      }
+
+      /* Yellowstone hot spring steam, geyser eruptions and local wildlife, drawn in JS on this fixed canvas */
+      #wild-canvas {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 17;
       }
 
       /* Bird's-eye landscape along the journey: a soft valley, canyon, snow and ice, dunes and meadow around the stream */
@@ -630,6 +644,7 @@
       aria-hidden="true"
     ></div>
     <canvas id="bird-canvas" aria-hidden="true"></canvas>
+    <canvas id="wild-canvas" aria-hidden="true"></canvas>
 
     <!-- =====================================================================
        WINDING STREAM: dry bed + mossy banks in SVG, flowing water drawn on canvas
@@ -2723,6 +2738,30 @@
           return Math.min(window.devicePixelRatio || 1, MAX_CANVAS_DPR);
         }
 
+        /* Stop iPhone Safari from pulling the page down at the top (rubber-band bounce and
+           pull-to-refresh). When the page is at the top and one finger drags down, cancel the
+           touch so the page stays still; drags up and all other touches scroll as usual. */
+        let topPullY = 0;
+        document.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches.length === 1) topPullY = e.touches[0].clientY;
+          },
+          { passive: true },
+        );
+        document.addEventListener(
+          "touchmove",
+          (e) => {
+            if (e.touches.length !== 1) return;
+            const y = e.touches[0].clientY;
+            const atTop =
+              (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+            if (atTop && y > topPullY) e.preventDefault();
+            topPullY = y;
+          },
+          { passive: false },
+        );
+
         /* Fixed canvases must cover the whole screen, even while mobile browser bars show or hide.
            100vh is the largest viewport height, so the canvases never fall short of the visible screen. */
         const vpHeightProbe = document.createElement("div");
@@ -3516,12 +3555,463 @@
         }
 
         /* =================================================================
+         4b. YELLOWSTONE: HOT SPRING STEAM, GEYSER ERUPTIONS, BISON, WOLVES, COYOTES
+         ================================================================= */
+        const steamSprite = (() => {
+          const c = document.createElement("canvas");
+          c.width = c.height = 64;
+          const g = c.getContext("2d");
+          const rad = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+          rad.addColorStop(0, "rgba(255, 255, 255, 0.9)");
+          rad.addColorStop(0.45, "rgba(244, 250, 252, 0.42)");
+          rad.addColorStop(1, "rgba(240, 248, 252, 0)");
+          g.fillStyle = rad;
+          g.fillRect(0, 0, 64, 64);
+          return c;
+        })();
+        /* River centre x at a page y, so the animals steer around the water */
+        function riverCenterAtPageY(y) {
+          const n = riverSamples.length;
+          if (!n) return window.innerWidth / 2;
+          if (y <= riverSamples[0].y) return riverSamples[0].x;
+          if (y >= riverSamples[n - 1].y) return riverSamples[n - 1].x;
+          let lo = 0,
+            hi = n - 1;
+          while (lo + 1 < hi) {
+            const mid = (lo + hi) >> 1;
+            if (riverSamples[mid].y <= y) lo = mid;
+            else hi = mid;
+          }
+          const a = riverSamples[lo],
+            b = riverSamples[hi];
+          const f = clamp((y - a.y) / Math.max(0.001, b.y - a.y), 0, 1);
+          return a.x + (b.x - a.x) * f;
+        }
+        function spawnWildlife() {
+          if (!wild.zone) return;
+          const w = wild.w || window.innerWidth;
+          const zA = wild.zone.yA + 90;
+          const zB = wild.zone.yB - 90;
+          const sc = wild.compact ? 0.86 : 1.1;
+          const defs = [
+            ["bison", wild.compact ? 2 : 4, 15, 8, 14, 0.9],
+            ["wolf", wild.compact ? 2 : 3, 10, 18, 30, 1],
+            ["coyote", wild.compact ? 1 : 2, 8.5, 21, 36, 1],
+          ];
+          wild.animals = [];
+          for (const [kind, count, body, sMin, sMax, mul] of defs) {
+            let placed = 0;
+            for (let tries = 0; tries < 200 && placed < count; tries++) {
+              const y = rand(zA, zB);
+              const rx = riverCenterAtPageY(y);
+              const x = rand(34, w - 34);
+              if (Math.abs(x - rx) < riverW * 0.5 + 40) continue;
+              let clear = true;
+              for (const s of wild.springs)
+                if (Math.hypot(s.x - x, s.y - y) < s.R + 26) clear = false;
+              for (const g of wild.geysers)
+                if (Math.hypot(g.x - x, g.y - y) < g.R + 26) clear = false;
+              if (!clear) continue;
+              const ang = Math.random() * Math.PI * 2;
+              const sp = rand(sMin, sMax);
+              wild.animals.push({
+                kind,
+                x,
+                y,
+                vx: Math.cos(ang) * sp,
+                vy: Math.sin(ang) * sp,
+                scale: body * sc * mul,
+                phase: Math.random() * Math.PI * 2,
+                pause: rand(0, 2.5),
+                speed: sp,
+              });
+              placed++;
+            }
+          }
+        }
+        function drawBison(ctx, sx, sy, angle, phase, S) {
+          ctx.save();
+          ctx.translate(sx, sy);
+          /* soft ground shadow */
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.fillStyle = "rgba(26, 20, 12, 0.2)";
+          ctx.beginPath();
+          ctx.ellipse(0.24 * S, 0.3 * S, 1.14 * S, 0.72 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.restore();
+          ctx.rotate(angle);
+          /* legs */
+          ctx.strokeStyle = "rgb(46, 32, 22)";
+          ctx.lineWidth = Math.max(1.2, 0.17 * S);
+          ctx.lineCap = "round";
+          for (let i = 0; i < 4; i++) {
+            const front = i < 2 ? 0.5 : -0.5;
+            const side = i % 2 ? 1 : -1;
+            const step = Math.sin(phase + i * 1.6) * 0.18 * S;
+            ctx.beginPath();
+            ctx.moveTo(front * S, side * 0.44 * S);
+            ctx.lineTo(front * S + step, side * 0.68 * S);
+            ctx.stroke();
+          }
+          /* tail */
+          ctx.strokeStyle = "rgb(52, 36, 24)";
+          ctx.lineWidth = Math.max(1, 0.1 * S);
+          ctx.beginPath();
+          ctx.moveTo(-0.82 * S, 0);
+          ctx.lineTo(-1.2 * S, 0.05 * S);
+          ctx.stroke();
+          ctx.fillStyle = "rgb(40, 28, 18)";
+          ctx.beginPath();
+          ctx.ellipse(-1.24 * S, 0.06 * S, 0.14 * S, 0.1 * S, 0, 0, 6.2832);
+          ctx.fill();
+          /* shaggy body */
+          const body = ctx.createRadialGradient(
+            -0.2 * S,
+            -0.24 * S,
+            0.1 * S,
+            0,
+            0,
+            1.2 * S,
+          );
+          body.addColorStop(0, "rgb(108, 78, 52)");
+          body.addColorStop(0.6, "rgb(74, 52, 34)");
+          body.addColorStop(1, "rgb(46, 32, 20)");
+          ctx.fillStyle = body;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 0.98 * S, 0.6 * S, 0, 0, 6.2832);
+          ctx.fill();
+          /* big shoulder hump */
+          ctx.fillStyle = "rgb(58, 40, 26)";
+          ctx.beginPath();
+          ctx.ellipse(0.26 * S, 0, 0.56 * S, 0.52 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.fillStyle = "rgba(140, 104, 70, 0.4)";
+          ctx.beginPath();
+          ctx.ellipse(0.16 * S, -0.16 * S, 0.3 * S, 0.2 * S, -0.4, 0, 6.2832);
+          ctx.fill();
+          /* head and horns */
+          ctx.fillStyle = "rgb(38, 26, 16)";
+          ctx.beginPath();
+          ctx.ellipse(0.88 * S, 0, 0.3 * S, 0.26 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.strokeStyle = "rgb(222, 212, 188)";
+          ctx.lineWidth = Math.max(1, 0.09 * S);
+          for (const sd of [-1, 1]) {
+            ctx.beginPath();
+            ctx.moveTo(0.92 * S, sd * 0.18 * S);
+            ctx.quadraticCurveTo(1.08 * S, sd * 0.3 * S, 1.16 * S, sd * 0.18 * S);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        function drawCanine(ctx, sx, sy, angle, phase, S, isWolf) {
+          const coat = isWolf ? "rgb(122, 120, 118)" : "rgb(186, 144, 88)";
+          const dark = isWolf ? "rgb(78, 76, 76)" : "rgb(126, 92, 54)";
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.fillStyle = "rgba(26, 24, 18, 0.18)";
+          ctx.beginPath();
+          ctx.ellipse(0.2 * S, 0.26 * S, 1.2 * S, 0.5 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.restore();
+          ctx.rotate(angle);
+          /* legs */
+          ctx.strokeStyle = dark;
+          ctx.lineWidth = Math.max(1, 0.16 * S);
+          ctx.lineCap = "round";
+          for (let i = 0; i < 4; i++) {
+            const front = i < 2 ? 0.48 : -0.48;
+            const side = i % 2 ? 1 : -1;
+            const step = Math.sin(phase + i * 1.8) * 0.26 * S;
+            ctx.beginPath();
+            ctx.moveTo(front * S, side * 0.28 * S);
+            ctx.lineTo(front * S + step, side * 0.56 * S);
+            ctx.stroke();
+          }
+          /* bushy tail */
+          ctx.strokeStyle = coat;
+          ctx.lineWidth = Math.max(1.4, 0.34 * S);
+          ctx.beginPath();
+          ctx.moveTo(-0.72 * S, 0);
+          ctx.quadraticCurveTo(-1.3 * S, 0.12 * S, -1.62 * S, 0.05 * S);
+          ctx.stroke();
+          if (!isWolf) {
+            ctx.strokeStyle = "rgb(52, 38, 26)";
+            ctx.lineWidth = Math.max(1, 0.16 * S);
+            ctx.beginPath();
+            ctx.moveTo(-1.5 * S, 0.08 * S);
+            ctx.lineTo(-1.72 * S, 0.04 * S);
+            ctx.stroke();
+          }
+          /* slim body */
+          const body = ctx.createRadialGradient(
+            -0.12 * S,
+            -0.16 * S,
+            0.06 * S,
+            0,
+            0,
+            1.05 * S,
+          );
+          body.addColorStop(0, isWolf ? "rgb(162, 160, 158)" : "rgb(212, 172, 112)");
+          body.addColorStop(0.65, coat);
+          body.addColorStop(1, dark);
+          ctx.fillStyle = body;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 0.88 * S, 0.36 * S, 0, 0, 6.2832);
+          ctx.fill();
+          /* head, snout and ears */
+          ctx.fillStyle = coat;
+          ctx.beginPath();
+          ctx.ellipse(0.92 * S, 0, 0.26 * S, 0.22 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(1.2 * S, 0, 0.24 * S, 0.11 * S, 0, 0, 6.2832);
+          ctx.fill();
+          ctx.fillStyle = "rgb(32, 28, 24)";
+          ctx.beginPath();
+          ctx.ellipse(1.42 * S, 0, 0.07 * S, 0.06 * S, 0, 0, 6.2832);
+          ctx.fill();
+          for (const sd of [-1, 1]) {
+            ctx.fillStyle = dark;
+            ctx.beginPath();
+            ctx.moveTo(0.86 * S, sd * 0.16 * S);
+            ctx.lineTo(0.96 * S, sd * 0.36 * S);
+            ctx.lineTo(1.04 * S, sd * 0.16 * S);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        function updateWild(dt, t) {
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const dpr = canvasDpr();
+          if (wild.w !== w || wild.h !== h || wild.dpr !== dpr) {
+            wild.w = w;
+            wild.h = h;
+            wild.dpr = dpr;
+            wildCanvas.width = Math.round(w * dpr);
+            wildCanvas.height = Math.round(h * dpr);
+            wildCanvas.style.width = w + "px";
+            wildCanvas.style.height = h + "px";
+            wild.spawnedVersion = -1;
+          }
+          if (!wild.zone) return;
+          if (wild.spawnedVersion !== wild.version) {
+            wild.spawnedVersion = wild.version;
+            spawnWildlife();
+          }
+          const scrollY =
+            window.scrollY || document.documentElement.scrollTop || 0;
+          const zoneTop = wild.zone.yA - scrollY;
+          const zoneBot = wild.zone.yB - scrollY;
+          const ctx = wildCtx;
+          /* Nothing to draw while the Yellowstone zone is far off screen */
+          if (zoneBot < -160 || zoneTop > h + 160) {
+            if (wild.wasVisible) {
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.clearRect(0, 0, w, h);
+              wild.wasVisible = false;
+            }
+            wildCanvas.style.opacity = "0";
+            return;
+          }
+          wild.wasVisible = true;
+          wildCanvas.style.opacity = "1";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+
+          /* Hot spring steam: soft puffs that drift up and fade */
+          for (const s of wild.springs) {
+            const sy = s.y - scrollY;
+            if (sy < -100 || sy > h + 100) continue;
+            for (let i = 0; i < 3; i++) {
+              const loop = 6 + i * 1.7;
+              const u = reduceMotion
+                ? 0.55
+                : ((t + s.offset + i * 2.1) % loop) / loop;
+              const pr = s.R * (0.5 + u * 1.25);
+              const px = s.x + Math.sin(t * 0.5 + i * 2 + s.offset) * s.R * 0.35 * u;
+              const py = sy - u * s.R * 1.9;
+              ctx.globalAlpha = reduceMotion ? 0.14 : 0.22 * Math.sin(Math.PI * u);
+              ctx.drawImage(steamSprite, px - pr, py - pr, pr * 2, pr * 2);
+            }
+          }
+          ctx.globalAlpha = 1;
+
+          /* Geysers: idle steam at the vent, then an eruption once in a while */
+          for (const g of wild.geysers) {
+            const sy = g.y - scrollY;
+            if (sy < -220 || sy > h + 100) continue;
+            const local = reduceMotion ? 0 : (t + g.offset) % g.period;
+            const eruptLen = 2.4;
+            const eruptStart = g.period - eruptLen;
+            let e = 0;
+            if (local > eruptStart) {
+              const p = (local - eruptStart) / eruptLen;
+              /* quick burst, steady spout, then it dies away */
+              e =
+                p < 0.16
+                  ? smoothstep(0, 0.16, p)
+                  : p < 0.7
+                    ? 1
+                    : 1 - smoothstep(0.7, 1, p);
+            }
+            /* gentle idle steam at the vent */
+            const idleU = reduceMotion ? 0.5 : (t * 0.22 + g.offset) % 1;
+            const ir = g.R * (1.4 + idleU * 1.8);
+            ctx.globalAlpha = reduceMotion
+              ? 0.16
+              : 0.2 * Math.sin(Math.PI * idleU);
+            ctx.drawImage(
+              steamSprite,
+              g.x - ir,
+              sy - ir - idleU * g.R * 1.8,
+              ir * 2,
+              ir * 2,
+            );
+            if (e > 0.01) {
+              /* eruption: white-blue jet with a billowing steam cap */
+              const H = (44 + g.R * 3.4) * e;
+              const capW = g.R * (1.8 + 1.5 * e);
+              const sway = Math.sin(t * 3.1 + g.offset) * g.R * 0.5;
+              /* base glow on the vent */
+              const base = g.R * 2.4;
+              ctx.globalAlpha = 0.5 * e;
+              ctx.drawImage(steamSprite, g.x - base, sy - base, base * 2, base * 2);
+              /* water column */
+              const grad = ctx.createLinearGradient(g.x, sy, g.x + sway, sy - H);
+              grad.addColorStop(0, "rgba(214, 240, 250, 0.9)");
+              grad.addColorStop(0.45, "rgba(240, 251, 255, 0.8)");
+              grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+              ctx.globalAlpha = 0.85 * e;
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(g.x - g.R * 0.34, sy);
+              ctx.quadraticCurveTo(
+                g.x + sway * 0.4 - g.R * 0.6,
+                sy - H * 0.55,
+                g.x + sway - capW * 0.35,
+                sy - H,
+              );
+              ctx.lineTo(g.x + sway + capW * 0.35, sy - H);
+              ctx.quadraticCurveTo(
+                g.x + sway * 0.4 + g.R * 0.6,
+                sy - H * 0.55,
+                g.x + g.R * 0.34,
+                sy,
+              );
+              ctx.closePath();
+              ctx.fill();
+              /* steam cap puffs */
+              for (let i = 0; i < 5; i++) {
+                const a2 = i * 1.26 + g.offset;
+                const px = g.x + sway * (0.6 + i * 0.1) + Math.cos(a2) * capW * 0.55;
+                const py = sy - H * (0.82 + 0.14 * i) + Math.sin(a2) * capW * 0.22;
+                const pr = capW * (0.45 + 0.1 * (i % 2));
+                ctx.globalAlpha = (0.42 - i * 0.04) * e;
+                ctx.drawImage(steamSprite, px - pr, py - pr, pr * 2, pr * 2);
+              }
+              /* bright droplets near the top of the jet */
+              ctx.globalAlpha = 0.85 * e;
+              ctx.fillStyle = "rgba(236, 250, 255, 0.9)";
+              for (let i = 0; i < 6; i++) {
+                const d = (i * 0.37 + g.offset) % 1;
+                const dx = g.x + sway * d + Math.sin(i * 2.3 + t * 4) * capW * 0.4;
+                const dy =
+                  sy - H * (0.35 + 0.6 * d) - Math.sin(i * 1.7 + t * 5) * g.R * 0.4;
+                ctx.beginPath();
+                ctx.ellipse(
+                  dx,
+                  dy,
+                  Math.max(1, g.R * 0.1),
+                  Math.max(1.4, g.R * 0.16),
+                  0,
+                  0,
+                  6.2832,
+                );
+                ctx.fill();
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+
+          /* Local wildlife: bison, wolves and coyotes stay inside the Yellowstone zone */
+          const zTop = wild.zone.yA + 80;
+          const zBot = wild.zone.yB - 80;
+          for (const an of wild.animals) {
+            if (!reduceMotion) {
+              an.phase += dt * (an.kind === "bison" ? 2.2 : 5.2);
+              if (an.pause > 0) {
+                an.pause -= dt;
+              } else {
+                const sp = Math.hypot(an.vx, an.vy) || an.speed;
+                an.x += an.vx * dt;
+                an.y += an.vy * dt;
+                /* bounce off the zone edges so they never leave this environment */
+                if (an.y < zTop || an.y > zBot) {
+                  an.y = clamp(an.y, zTop, zBot);
+                  an.vy = -an.vy;
+                }
+                if (an.x < 24) {
+                  an.x = 24;
+                  an.vx = Math.abs(an.vx);
+                }
+                if (an.x > w - 24) {
+                  an.x = w - 24;
+                  an.vx = -Math.abs(an.vx);
+                }
+                /* steer away from the river */
+                const rx = riverCenterAtPageY(an.y);
+                if (Math.abs(an.x - rx) < riverW * 0.5 + 26) {
+                  an.vx = (an.x < rx ? -1 : 1) * Math.abs(an.vx || an.speed);
+                  an.x += an.vx * dt * 2;
+                }
+                if (Math.random() < 0.0025) an.pause = rand(1, 3.5);
+                if (Math.random() < 0.0015) {
+                  const ang = Math.atan2(an.vy, an.vx) + rand(-0.6, 0.6);
+                  an.vx = Math.cos(ang) * sp;
+                  an.vy = Math.sin(ang) * sp;
+                }
+              }
+            }
+            const sy = an.y - scrollY;
+            if (sy < -60 || sy > h + 60) continue;
+            const ang = Math.atan2(an.vy, an.vx);
+            if (an.kind === "bison") drawBison(ctx, an.x, sy, ang, an.phase, an.scale);
+            else drawCanine(ctx, an.x, sy, ang, an.phase, an.scale, an.kind === "wolf");
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        /* =================================================================
          5. RIVER: ALWAYS FLOWING WATER + ROWBOAT CONTROLLED BY SCROLL
          ================================================================= */
         const riverLayer = document.getElementById("river-layer");
         const landCanvas = document.getElementById("land-canvas");
         const landCtx = landCanvas.getContext("2d");
         const land = { w: 0, h: 0, dpr: 0 };
+        /* Yellowstone zone: hot springs and geysers are drawn on the land map; steam,
+           eruptions and local wildlife animate on a screen-sized canvas. */
+        const wildCanvas = document.getElementById("wild-canvas");
+        const wildCtx = wildCanvas.getContext("2d");
+        const wild = {
+          w: 0,
+          h: 0,
+          dpr: 0,
+          wasVisible: false,
+          version: 0,
+          spawnedVersion: -1,
+          zone: null,
+          compact: false,
+          k: 1,
+          springs: [],
+          geysers: [],
+          animals: [],
+        };
         const riverSvg = document.getElementById("river-svg");
         const riverCanvas = document.getElementById("river-canvas");
         const rvctx = riverCanvas.getContext("2d");
@@ -4129,139 +4619,152 @@
             ctx.restore();
           };
 
-          /* A simple boulder shape for canyon floors and dune edges */
-          const drawBoulder = (ctx, cx, cy, R, tone) => {
-            const n = 7,
-              rot = rnd() * 6.2832,
-              flat = rr(0.74, 0.98);
-            const pts = [];
-            for (let i = 0; i < n; i++) {
-              const a = rot + (i / n) * 6.2832;
-              const rad = R * rr(0.74, 1.06);
-              pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * flat]);
-            }
-            ctx.fillStyle = "rgba(70, 56, 40, 0.2)";
-            ctx.beginPath();
-            ctx.ellipse(
-              cx + R * 0.24,
-              cy + R * 0.3,
-              R * 1.04,
-              R * 0.78 * flat,
-              0,
-              0,
-              6.2832,
-            );
-            ctx.fill();
-            ctx.beginPath();
-            ctx.moveTo(pts[0][0], pts[0][1]);
-            for (let i = 1; i < n; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-            ctx.closePath();
-            const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-            g.addColorStop(0, `rgb(${tone + 52}, ${tone + 42}, ${tone + 30})`);
-            g.addColorStop(0.55, `rgb(${tone + 14}, ${tone + 8}, ${tone})`);
-            g.addColorStop(1, `rgb(${tone - 26}, ${tone - 28}, ${tone - 26})`);
-            ctx.fillStyle = g;
-            ctx.fill();
-            ctx.strokeStyle = "rgba(78, 62, 44, 0.28)";
-            ctx.lineWidth = Math.max(0.8, R * 0.05);
-            ctx.stroke();
-            if (R > 8) {
-              ctx.fillStyle = "rgba(255, 246, 230, 0.22)";
-              ctx.beginPath();
-              ctx.ellipse(
-                cx - R * 0.26,
-                cy - R * 0.3,
-                R * 0.4,
-                R * 0.23 * flat,
-                -0.5,
-                0,
-                6.2832,
-              );
-              ctx.fill();
-            }
-          };
-
-          /* Draw a flat-topped mesa with cliff sides, seen from above */
-          const drawMesa = (ctx, cx, cy, R) => {
+          /* A hot spring pool from above: white sinter rim, orange and gold bacterial mat, turquoise water */
+          const drawHotSpring = (ctx, cx, cy, R) => {
             ctx.save();
-            ctx.fillStyle = "rgba(84, 52, 30, 0.22)";
-            ctx.beginPath();
-            ctx.ellipse(
-              cx + R * 0.26,
-              cy + R * 0.3,
-              R * 1.24,
-              R * 0.86,
-              0,
-              0,
-              6.2832,
-            );
-            ctx.fill();
             const ph = rnd() * 6.2832;
-            const shape = (scale, seedShift) => {
+            const blob = (scale, seedShift) => {
               ctx.beginPath();
-              for (let s = 0; s <= 28; s++) {
-                const a = (s / 28) * Math.PI * 2;
+              for (let s = 0; s <= 30; s++) {
+                const a = (s / 30) * Math.PI * 2;
                 const wob =
                   1 +
-                  0.12 * Math.sin(a * 3 + ph + seedShift) +
-                  0.07 * Math.sin(a * 5 + ph * 1.4 + seedShift * 2);
+                  0.1 * Math.sin(a * 3 + ph + seedShift) +
+                  0.06 * Math.sin(a * 5 + ph * 1.4 + seedShift * 2);
                 const px = cx + Math.cos(a) * R * scale * wob;
-                const py = cy + Math.sin(a) * R * scale * 0.8 * wob;
+                const py = cy + Math.sin(a) * R * scale * 0.82 * wob;
                 if (s === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
               }
               ctx.closePath();
             };
-            /* talus slope */
-            shape(1.18, 0.2);
-            ctx.fillStyle = "rgba(214, 172, 130, 0.78)";
-            ctx.fill();
-            /* cliff wall */
-            shape(1, 0);
-            const wall = ctx.createLinearGradient(
-              cx - R,
-              cy - R * 0.8,
-              cx + R,
-              cy + R * 0.8,
+            /* pale mineral crust around the pool */
+            const crust = ctx.createRadialGradient(
+              cx,
+              cy,
+              R * 0.6,
+              cx,
+              cy,
+              R * 1.62,
             );
-            wall.addColorStop(0, "rgba(196, 140, 96, 0.95)");
-            wall.addColorStop(0.55, "rgba(170, 114, 74, 0.95)");
-            wall.addColorStop(1, "rgba(132, 84, 52, 0.95)");
-            ctx.fillStyle = wall;
+            crust.addColorStop(0, "rgba(244, 240, 226, 0.9)");
+            crust.addColorStop(0.62, "rgba(236, 228, 208, 0.55)");
+            crust.addColorStop(1, "rgba(232, 224, 202, 0)");
+            ctx.fillStyle = crust;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R * 1.62, R * 1.36, 0, 0, 6.2832);
             ctx.fill();
-            ctx.strokeStyle = "rgba(92, 52, 26, 0.42)";
-            ctx.lineWidth = 2.2;
-            ctx.stroke();
-            /* flat sunlit top */
-            shape(0.76, 0.5);
-            const top = ctx.createLinearGradient(
-              cx - R * 0.7,
-              cy - R * 0.6,
-              cx + R * 0.7,
-              cy + R * 0.6,
+            /* bacterial mat and water in bands of colour */
+            blob(1.06, 0.3);
+            const mat = ctx.createRadialGradient(
+              cx - R * 0.18,
+              cy - R * 0.22,
+              R * 0.08,
+              cx,
+              cy,
+              R * 1.04,
             );
-            top.addColorStop(0, "rgba(242, 218, 186, 0.96)");
-            top.addColorStop(1, "rgba(226, 196, 160, 0.96)");
-            ctx.fillStyle = top;
+            mat.addColorStop(0, "rgb(10, 88, 132)");
+            mat.addColorStop(0.34, "rgb(24, 142, 172)");
+            mat.addColorStop(0.56, "rgb(96, 190, 190)");
+            mat.addColorStop(0.7, "rgb(238, 196, 66)");
+            mat.addColorStop(0.84, "rgb(224, 128, 36)");
+            mat.addColorStop(0.94, "rgb(176, 82, 28)");
+            mat.addColorStop(1, "rgba(150, 68, 24, 0.9)");
+            ctx.fillStyle = mat;
             ctx.fill();
-            ctx.strokeStyle = "rgba(118, 76, 44, 0.32)";
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-            /* cracks on the mesa top */
-            ctx.strokeStyle = "rgba(140, 98, 64, 0.3)";
-            ctx.lineWidth = 1.1;
-            for (let q = 0; q < 2; q++) {
-              const a0 = rnd() * 6.2832;
-              const x0 = cx + Math.cos(a0) * R * 0.1,
-                y0 = cy + Math.sin(a0) * R * 0.08;
-              const x1 = cx + Math.cos(a0 + rr(-0.5, 0.5)) * R * rr(0.36, 0.58);
-              const y1 = cy + Math.sin(a0 + rr(-0.5, 0.5)) * R * 0.3;
+            /* deep clear centre with a soft sun glint */
+            ctx.beginPath();
+            ctx.ellipse(cx - R * 0.1, cy - R * 0.12, R * 0.36, R * 0.28, -0.4, 0, 6.2832);
+            const deep = ctx.createRadialGradient(
+              cx - R * 0.14,
+              cy - R * 0.18,
+              R * 0.02,
+              cx - R * 0.1,
+              cy - R * 0.12,
+              R * 0.38,
+            );
+            deep.addColorStop(0, "rgba(150, 226, 240, 0.85)");
+            deep.addColorStop(0.55, "rgba(26, 140, 178, 0.75)");
+            deep.addColorStop(1, "rgba(8, 72, 112, 0.55)");
+            ctx.fillStyle = deep;
+            ctx.fill();
+            ctx.fillStyle = "rgba(255, 255, 250, 0.6)";
+            ctx.beginPath();
+            ctx.ellipse(cx - R * 0.22, cy - R * 0.26, R * 0.1, R * 0.055, -0.6, 0, 6.2832);
+            ctx.fill();
+            /* white mineral flecks on the mat edge */
+            for (let q = 0; q < 6; q++) {
+              const a = rnd() * 6.2832;
+              const r2 = R * rr(0.82, 1.12);
+              ctx.fillStyle = "rgba(248, 244, 230, 0.5)";
               ctx.beginPath();
-              ctx.moveTo(x0, y0);
-              ctx.lineTo((x0 + x1) / 2 + rr(-4, 4), (y0 + y1) / 2 + rr(-4, 4));
-              ctx.lineTo(x1, y1);
+              ctx.arc(
+                cx + Math.cos(a) * r2,
+                cy + Math.sin(a) * r2 * 0.8,
+                rr(1, 2.4),
+                0,
+                6.2832,
+              );
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+
+          /* A grey mineral geyser cone with a vent, seen from above */
+          const drawGeyserCone = (ctx, cx, cy, R) => {
+            ctx.save();
+            /* pale sinter apron */
+            const apron = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 1.9);
+            apron.addColorStop(0, "rgba(240, 238, 228, 0.9)");
+            apron.addColorStop(0.55, "rgba(228, 224, 210, 0.6)");
+            apron.addColorStop(1, "rgba(222, 218, 204, 0)");
+            ctx.fillStyle = apron;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R * 1.9, R * 1.5, 0, 0, 6.2832);
+            ctx.fill();
+            /* runoff streaks down the cone */
+            ctx.strokeStyle = "rgba(214, 210, 196, 0.5)";
+            ctx.lineWidth = Math.max(1, R * 0.1);
+            ctx.lineCap = "round";
+            for (let q = 0; q < 7; q++) {
+              const a = (q / 7) * 6.2832 + rnd() * 0.6;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * R * 0.45, cy + Math.sin(a) * R * 0.36);
+              ctx.lineTo(
+                cx + Math.cos(a) * R * rr(1.2, 1.6),
+                cy + Math.sin(a) * R * rr(1.0, 1.3),
+              );
               ctx.stroke();
             }
+            /* cone body */
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R, R * 0.82, 0, 0, 6.2832);
+            const cone = ctx.createRadialGradient(
+              cx - R * 0.34,
+              cy - R * 0.4,
+              R * 0.08,
+              cx,
+              cy,
+              R * 1.04,
+            );
+            cone.addColorStop(0, "rgb(236, 232, 220)");
+            cone.addColorStop(0.5, "rgb(202, 196, 180)");
+            cone.addColorStop(1, "rgb(150, 141, 124)");
+            ctx.fillStyle = cone;
+            ctx.fill();
+            ctx.strokeStyle = "rgba(104, 96, 80, 0.35)";
+            ctx.lineWidth = Math.max(1, R * 0.09);
+            ctx.stroke();
+            /* vent with a pale blue rim */
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R * 0.36, R * 0.3, 0, 0, 6.2832);
+            ctx.fillStyle = "rgba(186, 232, 240, 0.9)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, R * 0.24, R * 0.2, 0, 0, 6.2832);
+            ctx.fillStyle = "rgb(30, 74, 88)";
+            ctx.fill();
             ctx.restore();
           };
 
@@ -4584,7 +5087,7 @@
             }
           });
 
-          /* ============ 3. Canyon: wide layered rock walls, side canyons and mesas across the whole width ============ */
+          /* ============ 3. Yellowstone: rocky thermal ground with hot springs and geyser cones ============ */
           runZone(caA, caB, 120, (ctx) => {
             fillFull(ctx, caA, caB, "canyon", 620, 0.54, [208, 160, 120], 0.5);
             const cw = (y) =>
@@ -4673,132 +5176,52 @@
                 1.4,
               );
             }
-            /* dry side canyons branch off the river canyon and run out across the plateau */
-            const branches = compact ? 1 : 2;
-            for (let i = 0; i < branches; i++) {
-              const y0 = rr(caA + 160, caB - 160);
-              const side = i === 0 ? -1 : 1;
-              const sx = streamXAt(y0);
-              const startX = sx + side * (bank + cw(y0) * 0.94);
-              const endX = side < 0 ? -24 : w + 24;
-              const droop = rr(-90, 90);
-              const pts = [];
-              for (let q = 0; q <= 12; q++) {
-                const t = q / 12;
-                const px = startX + (endX - startX) * t;
-                const py =
-                  y0 + droop * t + 34 * Math.sin(t * 4.2 + i * 1.7) * t;
-                pts.push([px, py]);
+            /* Yellowstone hot springs and geyser cones on the plateau, away from the river */
+            wild.springs = [];
+            wild.geysers = [];
+            const placeFeature = (R) => {
+              for (let a = 0; a < 48; a++) {
+                const y = rr(caA + 120, caB - 120);
+                const sx = streamXAt(y);
+                const side = rnd() < 0.5 ? -1 : 1;
+                const dist = bank + cw(y) * 1.86 + R + rr(8, 70) * k;
+                const x = sx + side * dist;
+                if (x < R + 14 || x > w - R - 14) continue;
+                let clear = true;
+                for (const o of wild.springs)
+                  if (Math.hypot(o.x - x, o.y - y) < o.R + R + 26) clear = false;
+                for (const o of wild.geysers)
+                  if (Math.hypot(o.x - x, o.y - y) < o.R + R + 22) clear = false;
+                if (clear) return { x, y };
               }
-              const fillBranch = (width, color) => {
-                ctx.beginPath();
-                for (let q = 0; q <= 12; q++) {
-                  const ww = width * (1 - (0.35 * q) / 12) * 0.5;
-                  if (q === 0) ctx.moveTo(pts[q][0], pts[q][1] - ww);
-                  else ctx.lineTo(pts[q][0], pts[q][1] - ww);
-                }
-                for (let q = 12; q >= 0; q--) {
-                  const ww = width * (1 - (0.35 * q) / 12) * 0.5;
-                  ctx.lineTo(pts[q][0], pts[q][1] + ww);
-                }
-                ctx.closePath();
-                ctx.fillStyle = color;
-                ctx.fill();
-              };
-              const shadowLine = (offY, color, lw) => {
-                ctx.strokeStyle = color;
-                ctx.lineWidth = lw;
-                ctx.lineJoin = "round";
-                ctx.lineCap = "round";
-                ctx.beginPath();
-                for (let q = 0; q <= 12; q++) {
-                  const t = q / 12;
-                  const px = pts[q][0],
-                    py = pts[q][1] + offY * (1 - 0.35 * t);
-                  if (q === 0) ctx.moveTo(px, py);
-                  else ctx.lineTo(px, py);
-                }
-                ctx.stroke();
-              };
-              fillBranch(cw(y0) * 0.5, "rgba(190, 126, 86, 0.6)");
-              fillBranch(cw(y0) * 0.24, "rgba(236, 208, 172, 0.6)");
-              shadowLine(cw(y0) * 0.2, "rgba(92, 52, 26, 0.34)", 2.4);
-              shadowLine(-cw(y0) * 0.2, "rgba(255, 236, 208, 0.32)", 1.6);
+              return null;
+            };
+            const springCount = compact ? 3 : 5;
+            for (let i = 0; i < springCount; i++) {
+              const R = rr(24, 44) * k;
+              const spot = placeFeature(R);
+              if (!spot) continue;
+              drawHotSpring(ctx, spot.x, spot.y, R);
+              wild.springs.push({ x: spot.x, y: spot.y, R: R, offset: rnd() * 9 });
             }
-            /* mesas and buttes spread across the plateau, away from the river canyon */
-            const mesas = compact ? 2 : 6;
-            for (let i = 0; i < mesas; i++) {
-              const y = rr(caA + 100, caB - 100);
-              const sx = streamXAt(y);
-              const left = i % 2 === 0;
-              let cx = left ? rr(w * 0.06, w * 0.3) : rr(w * 0.7, w * 0.94);
-              if (Math.abs(cx - sx) < bank + cw(y) * 1.95)
-                cx = sx + (cx < sx ? -1 : 1) * (bank + cw(y) * 2.08);
-              if (cx < 30 || cx > w - 30) continue;
-              drawMesa(ctx, cx, y, rr(46, 90) * k);
+            const geyserCount = compact ? 2 : 4;
+            for (let i = 0; i < geyserCount; i++) {
+              const R = rr(11, 18) * k;
+              const spot = placeFeature(R);
+              if (!spot) continue;
+              drawGeyserCone(ctx, spot.x, spot.y, R);
+              wild.geysers.push({
+                x: spot.x,
+                y: spot.y,
+                R: R,
+                period: rr(7.5, 13),
+                offset: rnd() * 13,
+              });
             }
-            /* short ledges along the canyon walls */
-            const ledges = compact ? 6 : 14;
-            for (let i = 0; i < ledges; i++) {
-              const y = rr(caA + 30, caB - 30);
-              const side = rnd() < 0.5 ? -1 : 1;
-              const sx = streamXAt(y);
-              const x1 = sx + side * (bank + cw(y) * rr(0.3, 0.5));
-              const x2 = sx + side * (bank + cw(y) * rr(0.84, 1.02));
-              const y2 = y + rr(-26, 26);
-              ctx.strokeStyle =
-                rnd() < 0.5
-                  ? "rgba(96, 62, 38, 0.24)"
-                  : "rgba(255, 240, 216, 0.28)";
-              ctx.lineWidth = rr(1.2, 2.4);
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(x1, y);
-              ctx.quadraticCurveTo((x1 + x2) / 2, y + (y2 - y) * 0.3, x2, y2);
-              ctx.stroke();
-            }
-            /* strata lines and cracks across the plateau away from the canyon */
-            const strata = compact ? 8 : 16;
-            for (let i = 0; i < strata; i++) {
-              const y = rr(caA + 40, caB - 40);
-              const sx = streamXAt(y);
-              let x0 = rr(20, w - 20);
-              if (Math.abs(x0 - sx) < bank + cw(y) * 1.72)
-                x0 =
-                  sx + (x0 < sx ? -1 : 1) * (bank + cw(y) * (1.8 + rr(0, 0.7)));
-              x0 = clamp(x0, 24, w - 24);
-              const len = rr(36, 96) * k;
-              const slope = rr(-0.3, 0.3);
-              ctx.strokeStyle =
-                rnd() < 0.5
-                  ? "rgba(116, 74, 40, 0.24)"
-                  : "rgba(255, 236, 208, 0.28)";
-              ctx.lineWidth = rr(1.2, 2.4);
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(
-                x0 - (len / 2) * Math.cos(slope),
-                y - (len / 2) * Math.sin(slope),
-              );
-              ctx.quadraticCurveTo(
-                x0 + rr(-10, 10),
-                y + rr(-12, 12),
-                x0 + (len / 2) * Math.cos(slope),
-                y + (len / 2) * Math.sin(slope),
-              );
-              ctx.stroke();
-            }
-            /* boulders across the plateau and the canyon floor */
-            const boulders = compact ? 4 : 9;
-            for (let i = 0; i < boulders; i++) {
-              const y = rr(caA + 50, caB - 50);
-              const sx = streamXAt(y);
-              let cx = rr(12, w - 12);
-              if (Math.abs(cx - sx) < bank + 8)
-                cx = sx + (cx < sx ? -1 : 1) * (bank + 14 + rr(0, 40));
-              cx = clamp(cx, 12, w - 12);
-              drawBoulder(ctx, cx, y, rr(4, 10) * k, Math.round(rr(128, 152)));
-            }
+            wild.zone = { yA: caA, yB: caB };
+            wild.compact = compact;
+            wild.k = k;
+            wild.version++;
           });
 
           /* ============ 4. Open sand: soft sand valley with a few shrubs across the whole width ============ */
@@ -8432,6 +8855,7 @@
 
           updateCreatures(dt, t);
           updateBirds(dt, t);
+          updateWild(dt, t);
           updateRiver(dt, t);
           updateStorm(dt, t);
           updateOcean(dt, t);
