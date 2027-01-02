@@ -100,6 +100,12 @@
         transition: none;
         will-change: transform;
       }
+      /* while the mouse drags the page down: pull cursor and no text selection */
+      body.case-dragging {
+        cursor: grabbing;
+        user-select: none;
+        -webkit-user-select: none;
+      }
 
       /* Circuit board inside the computer case. It sits on the html element, behind the page,
          so the pull gap shows it like the inside of a ripped-open case. It looks like an
@@ -3647,23 +3653,21 @@
         /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
            gap that shows the circuit board inside the computer case. The gap opens only when
            the pull starts at the top of the page. A fast scroll to the top never opens it. */
-        const CASE_PULL_MAX = 220;
-        /* Softens the pull: the gap follows the finger at first, then opens more slowly. */
-        const CASE_PULL_SOFT = 220;
-        /* The title monitor appears only after about 75px of circuit board is visible. */
-        const CASE_PULL_OPEN_GAP = 75;
-        /* The gap moves on a spring instead of jumping with each finger sample. While the
-           finger drags, a stiff spring follows it closely and smooths the small steps, so
-           the pull feels almost direct. When the drag ends or passes the open point, a
-           quicker spring lets the page bounce back up like elastic. The monitor opens only
-           after the page is fully back up. */
-        const PULL_FOLLOW_STIFF = 5200;
-        const PULL_FOLLOW_DAMP = 145;
+        /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
+           gap that shows the circuit board inside the computer case. The gap opens only when
+           the pull starts at the top of the page. */
+        const CASE_PULL_OPEN_GAP = 75; // px the page must move to open the title monitor
+        const CASE_PULL_EXTRA = 70; // most it can stretch beyond the open gap
+        const CASE_PULL_SOFT = 140; // bigger = stiffer stretch past 75px
+        const CASE_PULL_MAX = CASE_PULL_OPEN_GAP + CASE_PULL_EXTRA;
+        /* After release the page springs back up like elastic. The monitor opens only after
+           the page is fully back up. */
         const PULL_BOUNCE_STIFF = 340;
         const PULL_BOUNCE_DAMP = 35;
         const PULL_INTRO_BEAT_MS = 90;
         let casePull = 0; // gap shown now, in px
-        let casePullTarget = 0; // gap the finger asks for, in px
+        let casePullRaw = 0; // how far the pull has moved, before the stretch is softened
+        let casePullTarget = 0; // gap the spring heads to (0 while bouncing back)
         let casePullVel = 0; // gap speed, px per second
         let casePullRaf = 0;
         let casePullLast = 0;
@@ -3707,52 +3711,27 @@
             Math.max(0.001, (now - casePullLast) / 1000),
           );
           casePullLast = now;
-          const bounce = casePullMode === "bounce";
-          const k = bounce ? PULL_BOUNCE_STIFF : PULL_FOLLOW_STIFF;
-          const c = bounce ? PULL_BOUNCE_DAMP : PULL_FOLLOW_DAMP;
           /* small steps keep the spring stable when a frame is late */
           const steps = Math.max(1, Math.ceil(dt / 0.004));
           const h = dt / steps;
           for (let i = 0; i < steps; i++) {
-            const a = -k * (casePull - casePullTarget) - c * casePullVel;
+            const a =
+              -PULL_BOUNCE_STIFF * (casePull - casePullTarget) -
+              PULL_BOUNCE_DAMP * casePullVel;
             casePullVel += a * h;
             casePull += casePullVel * h;
           }
           if (casePull < 0) {
             casePull = 0;
             if (casePullVel < 0) casePullVel = 0;
-          } else if (casePull > CASE_PULL_MAX) {
-            casePull = CASE_PULL_MAX;
-            if (casePullVel > 0) casePullVel = 0;
           }
           applyCasePull();
-          /* Show the title only after the board has opened fully (about 75px). A short
-             pull never reaches this point: it just bounces back up. */
-          if (
-            !bounce &&
-            !casePullIntroPending &&
-            casePullTarget >= CASE_PULL_OPEN_GAP - 0.5 &&
-            casePull >= CASE_PULL_OPEN_GAP - 0.6
-          ) {
-            triggerCaseIntro();
-            return;
-          }
           const atRest =
             Math.abs(casePull - casePullTarget) < 0.25 &&
             Math.abs(casePullVel) < 4;
           if (atRest) {
             casePullVel = 0;
-            if (bounce) {
-              finishCaseBounce();
-              return;
-            }
-            if (casePullTarget <= 0.05 || casePull <= 0.05) {
-              casePull = 0;
-              casePullTarget = 0;
-              casePullMode = "idle";
-              applyCasePull();
-              stopCaseBoardSoon();
-            }
+            finishCaseBounce();
             return;
           }
           casePullRaf = requestAnimationFrame(stepCasePull);
@@ -3762,31 +3741,42 @@
           casePullLast = performance.now();
           casePullRaf = requestAnimationFrame(stepCasePull);
         }
+        /* Follows your pull 1:1 up to 75px, then gets stiffer. The most the page can
+           stretch beyond the open gap is 70px. */
         function setCasePull(raw) {
           if (casePullIntroPending) return;
-          /* the gap opens with resistance, so it moves less and less as you pull */
-          const next =
-            raw <= 0 ? 0 : CASE_PULL_MAX * Math.tanh(raw / CASE_PULL_SOFT);
-          casePullTarget = next <= 0.4 ? 0 : next;
+          if (casePullRaf) {
+            cancelAnimationFrame(casePullRaf);
+            casePullRaf = 0;
+          }
+          const over = raw - CASE_PULL_OPEN_GAP;
+          casePullRaw = raw;
+          casePull =
+            over <= 0
+              ? Math.max(0, raw)
+              : CASE_PULL_OPEN_GAP +
+                CASE_PULL_EXTRA * (1 - Math.exp(-over / CASE_PULL_SOFT));
+          casePullTarget = casePull;
+          casePullVel = 0;
           casePullMode = "track";
-          startCasePullLoop();
+          applyCasePull();
         }
         function startCaseBounce() {
           if (casePullMode === "bounce") return;
           casePullMode = "bounce";
           casePullTarget = 0;
           if (casePull <= 0.25) {
+            casePull = 0;
             finishCaseBounce();
             return;
           }
-          /* let the elastic take the last finger speed, so the page does not fly down */
-          casePullVel *= 0.35;
           startCasePullLoop();
         }
         function finishCaseBounce() {
           if (casePullRaf) cancelAnimationFrame(casePullRaf);
           casePullRaf = 0;
           casePull = 0;
+          casePullRaw = 0;
           casePullTarget = 0;
           casePullVel = 0;
           casePullMode = "idle";
@@ -3801,19 +3791,12 @@
             }, PULL_INTRO_BEAT_MS);
           }
         }
-        function resetCasePull() {
-          if (casePullIntroPending) return;
-          startCaseBounce();
-        }
-        function triggerCaseIntro() {
-          if (casePullIntroPending || casePullMode === "bounce") return;
-          casePullIntroPending = true;
-          topPullArmed = false;
-          topIntroPull = 0;
-          introWheelPull = 0;
-          clearTimeout(introWheelTimer);
-          clearTimeout(wheelReleaseTimer);
-          wheelReleaseTimer = null;
+        /* The pull only counts when the page is let go after passing 75px. Before that it
+           just springs back up. */
+        function releaseCasePull(cancelled) {
+          if (!cancelled && casePullRaw >= CASE_PULL_OPEN_GAP)
+            casePullIntroPending = true;
+          casePullRaw = 0;
           startCaseBounce();
         }
         function snapCasePull() {
@@ -3824,6 +3807,7 @@
           if (casePullRaf) cancelAnimationFrame(casePullRaf);
           casePullRaf = 0;
           casePull = 0;
+          casePullRaw = 0;
           casePullTarget = 0;
           casePullVel = 0;
           casePullMode = "idle";
@@ -3846,43 +3830,29 @@
         window.addEventListener("scroll", trackTopClock, { passive: true });
         trackTopClock();
 
-        let topPullY = 0;
-        let topIntroPull = 0;
+        /* Touch screens: a drag that starts at the top of the page pulls the page down.
+           Moving up or sideways cancels the pull and lets the browser scroll as usual. */
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchTracking = false;
         let introTouchY = 0;
-        let topPullArmed = false;
         document.addEventListener(
           "touchstart",
           (e) => {
-            topIntroPull = 0;
-            topPullArmed = false;
+            touchTracking = false;
             if (e.touches.length === 1) {
-              const y = e.touches[0].clientY;
-              topPullY = y;
-              introTouchY = y;
-              /* Only a drag that starts with the page already at the top may open the gap.
-                 A quick drag from lower down the page reaches the top with the same finger,
-                 and that drag must not open the gap. */
-              topPullArmed =
-                (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+              const t = e.touches[0];
+              introTouchY = t.clientY;
+              if (introOpen) return;
+              if (document.body.style.overflow === "hidden") return;
+              if ((window.scrollY || document.documentElement.scrollTop || 0) > 0)
+                return;
+              touchTracking = true;
+              touchStartX = t.clientX;
+              touchStartY = t.clientY;
+            } else if (casePullMode === "track") {
+              releaseCasePull(true);
             }
-          },
-          { passive: true },
-        );
-        document.addEventListener(
-          "touchend",
-          () => {
-            topIntroPull = 0;
-            topPullArmed = false;
-            resetCasePull();
-          },
-          { passive: true },
-        );
-        document.addEventListener(
-          "touchcancel",
-          () => {
-            topIntroPull = 0;
-            topPullArmed = false;
-            resetCasePull();
           },
           { passive: true },
         );
@@ -3899,30 +3869,108 @@
               }
               return;
             }
-            if (e.touches.length !== 1) return;
-            const y = e.touches[0].clientY;
-            if (!topPullArmed) {
-              topPullY = y;
+            if (!touchTracking || e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dy = t.clientY - touchStartY;
+            const dx = t.clientX - touchStartX;
+            if (dy <= 0 || Math.abs(dx) > dy) {
+              /* moving up or sideways: let the browser scroll, cancel the pull */
+              touchTracking = false;
+              if (casePullMode === "track") releaseCasePull(true);
               return;
             }
-            const atTop =
-              (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            if (atTop && y > topPullY) {
-              e.preventDefault();
-              topIntroPull += y - topPullY;
-              setCasePull(topIntroPull);
-            } else {
-              if (topIntroPull > 0) {
-                topIntroPull = 0;
-                resetCasePull();
-              }
-              /* the finger moves up into the page: this drag scrolls, it is not a pull */
-              if (y < topPullY) topPullArmed = false;
+            if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
+              touchTracking = false;
+              releaseCasePull(true);
+              return;
             }
-            topPullY = y;
+            if (e.cancelable) e.preventDefault();
+            setCasePull(dy);
           },
           { passive: false },
         );
+        document.addEventListener(
+          "touchend",
+          () => {
+            if (!touchTracking) return;
+            touchTracking = false;
+            releaseCasePull(false);
+          },
+          { passive: true },
+        );
+        document.addEventListener(
+          "touchcancel",
+          () => {
+            if (!touchTracking) return;
+            touchTracking = false;
+            releaseCasePull(true);
+          },
+          { passive: true },
+        );
+
+        /* Mouse: press an empty part of the page at the top and drag down. Links, buttons
+           and media are left alone, so only a real drag pulls the page. */
+        let mousePullTracking = false;
+        let mousePullDragging = false;
+        let mouseStartX = 0;
+        let mouseStartY = 0;
+        const noPullSelector =
+          "a,button,input,textarea,select,label,summary,img,iframe,video,audio,[role='button'],.no-pull";
+        document.addEventListener("mousedown", (e) => {
+          mousePullTracking = false;
+          mousePullDragging = false;
+          if (e.button !== 0 || introOpen) return;
+          if (document.body.style.overflow === "hidden") return;
+          if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) return;
+          if (e.target && e.target.closest && e.target.closest(noPullSelector))
+            return;
+          mousePullTracking = true;
+          mouseStartX = e.clientX;
+          mouseStartY = e.clientY;
+        });
+        window.addEventListener(
+          "mousemove",
+          (e) => {
+            if (!mousePullTracking) return;
+            if (!(e.buttons & 1)) {
+              mousePullTracking = false;
+              if (mousePullDragging) {
+                mousePullDragging = false;
+                document.body.classList.remove("case-dragging");
+                releaseCasePull(true);
+              }
+              return;
+            }
+            const dy = e.clientY - mouseStartY;
+            const dx = e.clientX - mouseStartX;
+            if (!mousePullDragging) {
+              if (dy <= 0 || Math.abs(dx) > dy) {
+                if (dy < 0) {
+                  /* moving up: the page scrolls, this is not a pull */
+                  mousePullTracking = false;
+                }
+                return;
+              }
+              if ((window.scrollY || document.documentElement.scrollTop || 0) > 0) {
+                mousePullTracking = false;
+                return;
+              }
+              mousePullDragging = true;
+              document.body.classList.add("case-dragging");
+            }
+            if (e.cancelable) e.preventDefault();
+            setCasePull(dy);
+          },
+          { passive: false },
+        );
+        window.addEventListener("mouseup", () => {
+          if (!mousePullTracking) return;
+          mousePullTracking = false;
+          const wasDragging = mousePullDragging;
+          mousePullDragging = false;
+          document.body.classList.remove("case-dragging");
+          if (wasDragging) releaseCasePull(false);
+        });
         let introWheelPull = 0;
         let introWheelTimer = null;
         let lastWheelAt = 0;
@@ -3941,10 +3989,10 @@
           clearTimeout(wheelReleaseTimer);
           wheelReleaseTimer = null;
         }
-        function stopWheelPull() {
+        function stopWheelPull(cancelled) {
           introWheelPull = 0;
           clearTimeout(introWheelTimer);
-          resetCasePull();
+          releaseCasePull(!!cancelled);
         }
         window.addEventListener(
           "wheel",
@@ -3965,7 +4013,7 @@
             if (quietFor >= 50) resetWheelSeq();
             if (dy >= 0 || e.ctrlKey) {
               resetWheelSeq();
-              if (introWheelPull > 0) stopWheelPull();
+              if (introWheelPull > 0) stopWheelPull(true);
               return;
             }
             const atTop =
@@ -3993,11 +4041,11 @@
               /* A short beat: a real drag picks up again at once and keeps the gap. */
               wheelReleaseTimer = setTimeout(() => {
                 wheelReleaseTimer = null;
-                if (wheelBlocked) stopWheelPull();
+                if (wheelBlocked) stopWheelPull(false);
               }, 90);
             }
             if (!atTop) {
-              if (introWheelPull > 0) stopWheelPull();
+              if (introWheelPull > 0) stopWheelPull(true);
               return;
             }
             if (e.cancelable) e.preventDefault();
@@ -4007,19 +4055,15 @@
                gets enough steps to see that the scroll is slowing down. */
             if (introWheelPull === 0 && now - atTopSince < 100) return;
             /* A mouse wheel click is one big jump (about 100px). Count it as a small
-               step, so one click never opens the gap far. */
+               step, so one click never opens the gap far. A trackpad step follows the
+               scroll distance 1:1, like a finger drag. */
             const isClick = rawAbs >= 40;
-            /* The gap follows the real scroll amount with resistance, so a light scroll
-               stays small. A trackpad step counts for half its scroll distance, and a
-               mouse click counts for a fifth, so the pull must be a full, clear drag. */
-            introWheelPull += isClick ? rawAbs * 0.2 : rawAbs * 0.5;
+            introWheelPull += isClick ? rawAbs * 0.2 : rawAbs;
             setCasePull(introWheelPull);
             clearTimeout(introWheelTimer);
-            /* A short pause keeps the gap, so a slow drag is not cut off. */
-            introWheelTimer = setTimeout(() => {
-              introWheelPull = 0;
-              resetCasePull();
-            }, 300);
+            /* Letting go: the page snaps back up. The pull counts only if it reached
+               75px. A short pause keeps the gap, so a slow drag is not cut off. */
+            introWheelTimer = setTimeout(() => stopWheelPull(false), 300);
           },
           { passive: false },
         );
