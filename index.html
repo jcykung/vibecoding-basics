@@ -3645,19 +3645,20 @@
         /* Pull down past the top like pull-to-refresh: the whole page slides down and opens a
            gap that shows the circuit board inside the computer case. The gap opens only when
            the pull starts at the top of the page. A fast scroll to the top never opens it. */
-        const CASE_PULL_MAX = 340;
+        const CASE_PULL_MAX = 220;
         /* Softens the pull: the gap follows the finger at first, then opens more slowly. */
-        const CASE_PULL_SOFT = 340;
-        /* The title monitor appears only after about 200px of circuit board is visible. */
-        const CASE_PULL_OPEN_GAP = 200;
+        const CASE_PULL_SOFT = 220;
+        /* The title monitor appears only after about 100px of circuit board is visible. */
+        const CASE_PULL_OPEN_GAP = 100;
         /* The gap moves on a spring instead of jumping with each finger sample. While the
-           finger drags, a stiff spring follows it closely and smooths the small steps. When
-           the drag ends or passes the open point, a softer spring lets the page bounce back
-           up like elastic. The monitor opens only after the page is fully back up. */
-        const PULL_FOLLOW_STIFF = 1400;
-        const PULL_FOLLOW_DAMP = 75;
-        const PULL_BOUNCE_STIFF = 180;
-        const PULL_BOUNCE_DAMP = 27;
+           finger drags, a stiff spring follows it closely and smooths the small steps, so
+           the pull feels almost direct. When the drag ends or passes the open point, a
+           quicker spring lets the page bounce back up like elastic. The monitor opens only
+           after the page is fully back up. */
+        const PULL_FOLLOW_STIFF = 5200;
+        const PULL_FOLLOW_DAMP = 145;
+        const PULL_BOUNCE_STIFF = 480;
+        const PULL_BOUNCE_DAMP = 41;
         const PULL_INTRO_BEAT_MS = 90;
         let casePull = 0; // gap shown now, in px
         let casePullTarget = 0; // gap the finger asks for, in px
@@ -3723,7 +3724,7 @@
             if (casePullVel > 0) casePullVel = 0;
           }
           applyCasePull();
-          /* Show the title only after the board has opened fully (about 200px). A short
+          /* Show the title only after the board has opened fully (about 100px). A short
              pull never reaches this point: it just bounces back up. */
           if (
             !bounce &&
@@ -3948,7 +3949,7 @@
             /* A new pull starts only after the wheel was quiet at the top, and the page has
                rested there. Leftover speed from a fast scroll to the top is ignored. */
             if (introWheelPull === 0) {
-              if (quietFor < 180 || now - atTopSince < 120) return;
+              if (quietFor < 140 || now - atTopSince < 100) return;
             }
             if (e.cancelable) e.preventDefault();
             introWheelPull += -dy;
@@ -3957,7 +3958,7 @@
             introWheelTimer = setTimeout(() => {
               introWheelPull = 0;
               resetCasePull();
-            }, 220);
+            }, 200);
           },
           { passive: false },
         );
