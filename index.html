@@ -622,20 +622,21 @@
         width: min(92vw, 1040px);
         height: min(84vh, 680px);
         max-height: calc(100vh - 24px);
-        padding: clamp(12px, 2.4vw, 30px);
-        padding-bottom: clamp(20px, 3vw, 36px);
-        border-radius: clamp(18px, 3vw, 38px);
+        padding: clamp(20px, 2.8vw, 32px) clamp(12px, 2.4vw, 28px) 0;
+        border-radius: clamp(18px, 2.8vw, 36px);
         background: linear-gradient(
-          145deg,
-          #e9e3d4 0%,
-          #d3ccb9 35%,
-          #a9a494 70%,
-          #7d796d 100%
+          150deg,
+          #efeae0 0%,
+          #e2dccf 24%,
+          #cbc5b6 58%,
+          #a6a192 86%,
+          #918d80 100%
         );
         box-shadow:
-          0 34px 90px -24px rgba(0, 0, 0, 0.65),
-          inset 0 2px 3px rgba(255, 255, 255, 0.65),
-          inset 0 -10px 24px rgba(0, 0, 0, 0.35);
+          0 34px 90px -24px rgba(0, 0, 0, 0.7),
+          inset 0 3px 4px rgba(255, 255, 255, 0.9),
+          inset 0 -10px 20px rgba(0, 0, 0, 0.28),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.4);
         display: flex;
         flex-direction: column;
         transform-origin: 50% 60%;
@@ -682,15 +683,43 @@
           transform-origin: 50% 55%;
         }
       }
+      #intro-crt .crt-vents {
+        position: absolute;
+        top: clamp(7px, 1.1vw, 13px);
+        left: 9%;
+        right: 9%;
+        height: clamp(4px, 0.7vw, 8px);
+        display: flex;
+        justify-content: space-between;
+        pointer-events: none;
+      }
+      #intro-crt .crt-vents span {
+        width: 28%;
+        height: 100%;
+        border-radius: 2px;
+        background: repeating-linear-gradient(
+          90deg,
+          rgba(70, 64, 52, 0.55) 0 2px,
+          rgba(0, 0, 0, 0) 2px 6px
+        );
+        opacity: 0.75;
+      }
       #intro-crt .crt-bezel {
         flex: 1;
         min-height: 0;
-        padding: clamp(8px, 1.7vw, 20px);
+        margin-top: clamp(6px, 1.2vw, 12px);
+        padding: clamp(10px, 1.7vw, 20px);
         border-radius: clamp(14px, 2.4vw, 30px);
-        background: #1a1d1a;
+        background: linear-gradient(
+          160deg,
+          #b7b0a0 0%,
+          #989283 42%,
+          #6d685d 100%
+        );
         box-shadow:
-          inset 0 0 0 2px #0c0e0c,
-          inset 0 10px 22px rgba(0, 0, 0, 0.85);
+          inset 0 8px 18px rgba(0, 0, 0, 0.6),
+          inset 0 -4px 8px rgba(255, 255, 255, 0.22),
+          0 2px 0 rgba(255, 255, 255, 0.45);
         display: flex;
       }
       #intro-crt .crt-screen {
@@ -701,18 +730,21 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: clamp(10px, 2.3vw, 30px);
-        border-radius: 28px / 22px;
+        padding: clamp(10px, 2.2vw, 28px);
+        border-radius: clamp(16px, 2.6vw, 30px);
         background: radial-gradient(
-          ellipse at 50% 42%,
-          #0d3216 0%,
-          #061b0b 52%,
-          #020a04 100%
+          ellipse at 50% 44%,
+          #134323 0%,
+          #0a2c15 46%,
+          #04110a 78%,
+          #020805 100%
         );
         box-shadow:
-          inset 0 0 46px rgba(0, 0, 0, 0.92),
-          inset 0 0 110px rgba(56, 255, 120, 0.09);
-        color: #8dffa8;
+          inset 0 0 38px rgba(0, 0, 0, 0.95),
+          inset 0 0 120px rgba(70, 255, 140, 0.14),
+          0 0 0 2px #2b2822,
+          0 0 0 4px rgba(255, 255, 255, 0.12);
+        color: #86ffa6;
       }
       #intro-crt .crt-screen::before {
         content: "";
@@ -721,7 +753,7 @@
         pointer-events: none;
         background: repeating-linear-gradient(
           0deg,
-          rgba(0, 0, 0, 0.24) 0 1px,
+          rgba(0, 0, 0, 0.34) 0 1px,
           rgba(0, 0, 0, 0) 1px 3px
         );
         z-index: 2;
@@ -735,11 +767,16 @@
           radial-gradient(
             ellipse at 50% 45%,
             rgba(0, 0, 0, 0) 48%,
-            rgba(0, 0, 0, 0.68) 100%
+            rgba(0, 0, 0, 0.7) 100%
+          ),
+          radial-gradient(
+            ellipse at 28% 18%,
+            rgba(190, 255, 210, 0.14) 0%,
+            rgba(190, 255, 210, 0) 42%
           ),
           linear-gradient(
             120deg,
-            rgba(255, 255, 255, 0.06) 0%,
+            rgba(255, 255, 255, 0.07) 0%,
             rgba(255, 255, 255, 0) 32%
           );
         z-index: 3;
@@ -748,45 +785,97 @@
         position: relative;
         z-index: 1;
         width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(3px, 0.7vh, 8px);
         text-align: center;
         font-family:
-          "Print Char 21", "Apple II", "VT323", "Courier New", Courier,
-          ui-monospace, monospace;
+          "Print Char 21", "Apple II", "VT323", Menlo, Monaco, Consolas,
+          "Courier New", Courier, ui-monospace, monospace;
         font-weight: 700;
-        color: #8dffa8;
+        color: #86ffa6;
         text-shadow:
-          0 0 4px rgba(105, 255, 155, 0.9),
-          0 0 14px rgba(55, 255, 120, 0.5);
+          0 0 4px rgba(105, 255, 155, 0.95),
+          0 0 16px rgba(55, 255, 120, 0.55);
         animation: crt-flicker 4.5s steps(1, end) infinite;
       }
+      #intro-crt .crt-apple {
+        flex: none;
+        width: clamp(22px, 4.2vh, 40px);
+        height: clamp(22px, 4.2vh, 40px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        filter: drop-shadow(0 0 6px rgba(95, 255, 150, 0.85));
+      }
+      #intro-crt .crt-apple svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        overflow: visible;
+      }
+      #intro-crt .crt-wide-title,
+      #intro-crt .crt-narrow-title {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      #intro-crt .crt-wide-title {
+        gap: clamp(2px, 0.7vh, 8px);
+      }
+      #intro-crt .crt-narrow-title {
+        display: none;
+        gap: clamp(2px, 0.8vh, 8px);
+      }
       #intro-crt .crt-ascii {
-        margin: 0 auto;
+        margin: 0;
         font-family: inherit;
         font-weight: inherit;
-        font-size: clamp(9px, 2.45vw, 16px);
-        line-height: 1.08;
-        letter-spacing: 0.02em;
+        font-variant-ligatures: none;
+        font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
+        letter-spacing: 0;
+        line-height: 1.02;
         white-space: pre;
+        text-align: left;
         color: inherit;
         text-shadow: inherit;
       }
+      #intro-crt .crt-ascii-wide {
+        font-size: clamp(7px, 0.86vw, 11px);
+      }
+      #intro-crt .crt-ascii-narrow {
+        font-size: clamp(8px, 2.05vw, 16px);
+      }
       #intro-crt .crt-for {
-        margin-top: clamp(6px, 1.2vh, 14px);
-        font-size: clamp(12px, 2.4vw, 21px);
+        display: none;
+        font-size: clamp(12px, 2.2vw, 20px);
         letter-spacing: 0.22em;
+      }
+      @media (max-width: 719px) {
+        #intro-crt .crt-wide-title {
+          display: none;
+        }
+        #intro-crt .crt-narrow-title {
+          display: flex;
+        }
+        #intro-crt .crt-for {
+          display: block;
+        }
       }
       #intro-crt .crt-by,
       #intro-crt .crt-goto,
       #intro-crt .crt-press {
-        margin-top: clamp(6px, 1.3vh, 16px);
-        font-size: clamp(11px, 2.25vw, 20px);
+        margin-top: clamp(4px, 1vh, 12px);
+        font-size: clamp(11px, 1.9vw, 18px);
         letter-spacing: 0.04em;
       }
       #intro-crt .crt-goto {
         color: #c4ffd4;
       }
       #intro-crt .crt-press {
-        margin-top: clamp(10px, 2.2vh, 26px);
+        margin-top: clamp(8px, 1.6vh, 20px);
       }
       #intro-crt .crt-cursor {
         display: inline-block;
@@ -794,7 +883,7 @@
         height: 1em;
         margin-left: 0.16em;
         vertical-align: -0.14em;
-        background: #8dffa8;
+        background: #86ffa6;
         box-shadow: 0 0 6px rgba(96, 255, 146, 0.95);
         animation: crt-blink 1s steps(1, end) infinite;
       }
@@ -824,31 +913,81 @@
           opacity: 0.92;
         }
       }
+      #intro-crt .crt-chin {
+        flex: none;
+        height: clamp(24px, 3.4vw, 38px);
+        display: flex;
+        align-items: center;
+        gap: clamp(8px, 1.6vw, 20px);
+        padding: 0 clamp(18px, 3vw, 34px);
+        border-radius: 0 0 clamp(16px, 2.6vw, 32px) clamp(16px, 2.6vw, 32px);
+        background: linear-gradient(
+          180deg,
+          #d8d1c1 0%,
+          #c3bcac 55%,
+          #a7a191 100%
+        );
+        box-shadow:
+          inset 0 2px 0 rgba(255, 255, 255, 0.55),
+          inset 0 -5px 10px rgba(0, 0, 0, 0.25);
+      }
+      #intro-crt .crt-slot {
+        width: clamp(36px, 8vw, 86px);
+        height: clamp(4px, 0.6vw, 7px);
+        border-radius: 2px;
+        background: #3a352d;
+        box-shadow:
+          inset 0 1px 2px rgba(0, 0, 0, 0.8),
+          0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+      #intro-crt .crt-knobs {
+        margin-left: auto;
+        display: flex;
+        gap: clamp(6px, 1vw, 12px);
+      }
+      #intro-crt .crt-knobs span {
+        width: clamp(8px, 1.3vw, 13px);
+        height: clamp(8px, 1.3vw, 13px);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #e8e2d4,
+          #a9a393 60%,
+          #7b766a 100%
+        );
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.45),
+          inset 0 0 0 1px rgba(60, 55, 45, 0.4);
+      }
       #intro-crt .crt-led {
-        position: absolute;
-        right: clamp(20px, 3.4vw, 44px);
-        bottom: clamp(8px, 1.5vw, 16px);
-        width: 7px;
-        height: 7px;
+        width: clamp(6px, 0.8vw, 9px);
+        height: clamp(6px, 0.8vw, 9px);
         border-radius: 50%;
         background: #62ff92;
         box-shadow:
-          0 0 8px rgba(80, 255, 140, 0.9),
+          0 0 8px rgba(80, 255, 140, 0.95),
           inset 0 0 2px rgba(0, 0, 0, 0.5);
       }
       @media (max-height: 560px) {
         #intro-crt .crt-monitor {
           height: min(92vh, 680px);
         }
-        #intro-crt .crt-ascii {
-          font-size: clamp(7px, 1.9vw, 13px);
+        #intro-crt .crt-ascii-wide {
+          font-size: clamp(6px, 0.8vw, 9px);
+        }
+        #intro-crt .crt-ascii-narrow {
+          font-size: clamp(7px, 1.8vw, 12px);
         }
         #intro-crt .crt-for,
         #intro-crt .crt-by,
         #intro-crt .crt-goto,
         #intro-crt .crt-press {
-          font-size: clamp(9px, 1.9vw, 16px);
-          margin-top: 4px;
+          font-size: clamp(9px, 1.6vw, 14px);
+          margin-top: 3px;
+        }
+        #intro-crt .crt-apple {
+          width: clamp(18px, 3vh, 26px);
+          height: clamp(18px, 3vh, 26px);
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -3181,20 +3320,94 @@
       tabindex="-1"
     >
       <div class="crt-monitor">
+        <div class="crt-vents" aria-hidden="true">
+          <span></span><span></span>
+        </div>
         <div class="crt-bezel">
           <div class="crt-screen">
             <div class="crt-content">
-              <pre class="crt-ascii">__   __ ___ ____  _____
-\ \ / /|_ _| __ )| ____|
- \ V /  | ||  _ \|  _|
-  | |   | || |_) | |___
-  |_|  |___|____/|_____|
-  ____ ___  ____  ___ _   _  ____
- / ___/ _ \|  _ \|_ _| \ | |/ ___|
-| |  | | | | | | || ||  \| | |  _
-| |__| |_| | |_| || || |\  | |_| |
- \____\___/|____/|___|_| \_|\____|</pre>
-              <div class="crt-for">FOR EDUCATORS</div>
+              <div class="crt-apple" aria-hidden="true">
+                <svg
+                  viewBox="0 0 64 64"
+                  xmlns="http://www.w3.org/2000/svg"
+                  focusable="false"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M32.6 17.2C32.6 13.8 33.6 11.6 35.4 9.8"
+                    fill="none"
+                    stroke="#c9ffd8"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M34.6 14.6C37.4 9.6 43.8 9.4 46.4 11.2C45 15.6 39.6 18 34.6 14.6Z"
+                    fill="#c9ffd8"
+                  />
+                  <path
+                    d="M32 19.2C29 19.2 27.2 17 23.2 17C16.4 17 12 22 12 29.6C12 39.6 19.6 54 27.8 55.6C30.2 56 31.8 54.4 32 54.4C32.2 54.4 33.8 56 36.2 55.6C44.4 54 52 39.6 52 29.6C52 22 47.6 17 40.8 17C36.8 17 35 19.2 32 19.2Z"
+                    fill="#6dff9a"
+                  />
+                  <circle
+                    cx="24.4"
+                    cy="33.2"
+                    r="7.2"
+                    fill="none"
+                    stroke="#04170b"
+                    stroke-width="2.8"
+                  />
+                  <circle
+                    cx="39.6"
+                    cy="33.2"
+                    r="7.2"
+                    fill="none"
+                    stroke="#04170b"
+                    stroke-width="2.8"
+                  />
+                  <path
+                    d="M31.6 33.2H32.4"
+                    stroke="#04170b"
+                    stroke-width="2.8"
+                  />
+                </svg>
+              </div>
+              <div class="crt-wide-title">
+                <pre class="crt-ascii crt-ascii-wide">░██    ░██ ░██░██                        ░██████                    ░██ ░██
+░██    ░██    ░██                       ░██   ░██                   ░██
+░██    ░██ ░██░████████   ░███████     ░██         ░███████   ░████████ ░██░████████   ░████████
+░██    ░██ ░██░██    ░██ ░██    ░██    ░██        ░██    ░██ ░██    ░██ ░██░██    ░██ ░██    ░██
+ ░██  ░██  ░██░██    ░██ ░█████████    ░██        ░██    ░██ ░██    ░██ ░██░██    ░██ ░██    ░██
+  ░██░██   ░██░███   ░██ ░██            ░██   ░██ ░██    ░██ ░██   ░███ ░██░██    ░██ ░██   ░███
+   ░███    ░██░██░█████   ░███████       ░██████   ░███████   ░█████░██ ░██░██    ░██  ░█████░██
+                                                                                             ░██
+                                                                                       ░███████</pre>
+                <pre class="crt-ascii crt-ascii-wide">    ░████                        ░██████████        ░██
+   ░██                           ░██                ░██
+░████████  ░███████  ░██░████    ░██          ░████████ ░██    ░██  ░███████   ░██████   ░████████  ░███████  ░██░████  ░███████
+   ░██    ░██    ░██ ░███        ░█████████  ░██    ░██ ░██    ░██ ░██    ░██       ░██     ░██    ░██    ░██ ░███     ░██
+   ░██    ░██    ░██ ░██         ░██         ░██    ░██ ░██    ░██ ░██         ░███████     ░██    ░██    ░██ ░██       ░███████
+   ░██    ░██    ░██ ░██         ░██         ░██   ░███ ░██   ░███ ░██    ░██ ░██   ░██     ░██    ░██    ░██ ░██             ░██
+   ░██     ░███████  ░██         ░██████████  ░█████░██  ░█████░██  ░███████   ░█████░██     ░████  ░███████  ░██       ░███████</pre>
+              </div>
+              <div class="crt-narrow-title">
+                <pre class="crt-ascii crt-ascii-narrow">░██    ░██ ░██░██
+░██    ░██    ░██
+░██    ░██ ░██░████████   ░███████
+░██    ░██ ░██░██    ░██ ░██    ░██
+ ░██  ░██  ░██░██    ░██ ░█████████
+  ░██░██   ░██░███   ░██ ░██
+   ░███    ░██░██░█████   ░███████</pre>
+                <pre class="crt-ascii crt-ascii-narrow">  ░██████                    ░██ ░██
+ ░██   ░██                   ░██
+░██         ░███████   ░████████ ░██░████████   ░████████
+░██        ░██    ░██ ░██    ░██ ░██░██    ░██ ░██    ░██
+░██        ░██    ░██ ░██    ░██ ░██░██    ░██ ░██    ░██
+ ░██   ░██ ░██    ░██ ░██   ░███ ░██░██    ░██ ░██   ░███
+  ░██████   ░███████   ░█████░██ ░██░██    ░██  ░█████░██
+                                                      ░██
+                                                ░███████</pre>
+              </div>
+              <div class="crt-for">for Educators</div>
               <div class="crt-by">by Jonathan Kung</div>
               <div class="crt-goto">Goto: eduvibing.vercel.app</div>
               <div class="crt-press">
@@ -3204,7 +3417,11 @@
             </div>
           </div>
         </div>
-        <span class="crt-led"></span>
+        <div class="crt-chin" aria-hidden="true">
+          <span class="crt-slot"></span>
+          <span class="crt-knobs"><span></span><span></span></span>
+          <span class="crt-led"></span>
+        </div>
       </div>
     </div>
 
@@ -3283,11 +3500,15 @@
         }
         let topPullY = 0;
         let topIntroPull = 0;
+        let introTouchY = 0;
         document.addEventListener(
           "touchstart",
           (e) => {
             topIntroPull = 0;
-            if (e.touches.length === 1) topPullY = e.touches[0].clientY;
+            if (e.touches.length === 1) {
+              topPullY = e.touches[0].clientY;
+              introTouchY = topPullY;
+            }
           },
           { passive: true },
         );
@@ -3308,7 +3529,16 @@
         document.addEventListener(
           "touchmove",
           (e) => {
-            if (introOpen) return;
+            if (introOpen) {
+              e.preventDefault();
+              if (
+                e.touches.length === 1 &&
+                e.touches[0].clientY < introTouchY - 12
+              ) {
+                closeIntro();
+              }
+              return;
+            }
             if (e.touches.length !== 1) return;
             const y = e.touches[0].clientY;
             const atTop =
@@ -3332,7 +3562,10 @@
         window.addEventListener(
           "wheel",
           (e) => {
-            if (introOpen) return;
+            if (introOpen) {
+              if (e.deltaY > 6) closeIntro();
+              return;
+            }
             const atTop =
               (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
             if (!atTop || e.deltaY >= 0) {
@@ -3392,10 +3625,10 @@
         /* Three parallax layers:
            1. Background: the ground (land, river, hot springs, bison, ocean) scrolls
               at page speed, the slowest layer.
-           2. Middle: birds, butterflies and storm clouds move 4% faster than the
-              ground, so they pass over it.
-           3. Foreground: the text boxes move 9% faster than the ground, so they
-              look highest above the land.
+           2. Middle: birds, butterflies and storm clouds move much faster than
+              the ground, so they pass over it.
+           3. Foreground: the text boxes move the fastest, so they look highest
+              above the land and the background looks deeper in the screen.
            The translate property on the boxes is separate from the reveal transform,
            so the slide-in animation still works. */
         const parallaxItems = revealEls.slice();
@@ -3405,7 +3638,7 @@
           if (reduceMotion) return;
           const vh =
             window.innerHeight || document.documentElement.clientHeight;
-          const depth = clamp(vh * 0.09, 24, 80);
+          const depth = clamp(vh * 0.15, 40, 128);
           for (const el of parallaxItems) {
             const r = el.getBoundingClientRect();
             if (r.bottom < -160 || r.top > vh + 160) continue;
@@ -3426,7 +3659,7 @@
         /* Middle-layer parallax helper for birds, butterflies and storm clouds. */
         function middleDepth(vh) {
           if (reduceMotion) return 0;
-          return clamp(vh * 0.04, 10, 36);
+          return clamp(vh * 0.075, 18, 66);
         }
         function middleOffset(screenY, vh) {
           const depth = middleDepth(vh);
