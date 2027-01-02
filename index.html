@@ -664,14 +664,20 @@
         padding: clamp(20px, 2.8vw, 32px) clamp(12px, 2.4vw, 28px)
           clamp(28px, 3.8vw, 46px);
         border-radius: clamp(36px, 6.4vw, 78px);
-        background: linear-gradient(
-          150deg,
-          #efeae0 0%,
-          #e2dccf 24%,
-          #cbc5b6 58%,
-          #a6a192 86%,
-          #918d80 100%
-        );
+        background:
+          radial-gradient(
+            70% 52% at 86% 2%,
+            rgba(255, 255, 255, 0.5) 0%,
+            rgba(255, 255, 255, 0) 72%
+          ),
+          linear-gradient(
+            150deg,
+            #efeae0 0%,
+            #e2dccf 24%,
+            #cbc5b6 58%,
+            #a6a192 86%,
+            #918d80 100%
+          );
         box-shadow:
           0 34px 90px -24px rgba(0, 0, 0, 0.7),
           inset 0 3px 4px rgba(255, 255, 255, 0.9),
@@ -825,8 +831,10 @@
           );
         z-index: 3;
       }
-      /* Glare that bends with the glass: a wide sheen over the top-left curve, a
-         diagonal reflection band and a soft glow at the bottom edge. */
+      /* Glare copied from a photo of a real compact CRT lit from the upper right:
+         one bright lamp hot spot with a soft bloom, a wide window reflection down
+         the right side of the glass, a gentle sheen on the top-left curve, and a
+         faint glow that hugs the bottom curve. */
       #intro-crt .crt-glare {
         position: absolute;
         inset: 0;
@@ -834,43 +842,56 @@
         pointer-events: none;
         border-radius: inherit;
         background:
+          /* bright lamp hot spot in the upper right of the glass */
           radial-gradient(
-            ellipse 74% 46% at 33% 13%,
-            rgba(228, 255, 238, 0.38) 0%,
-            rgba(228, 255, 238, 0.14) 34%,
-            rgba(228, 255, 238, 0) 68%
+            circle at 81% 27%,
+            rgba(255, 255, 255, 0.98) 0%,
+            rgba(255, 255, 255, 0.92) 2.4%,
+            rgba(246, 255, 251, 0.58) 5%,
+            rgba(232, 255, 244, 0.22) 9.5%,
+            rgba(224, 255, 240, 0.08) 15%,
+            rgba(224, 255, 240, 0) 24%
           ),
+          /* wide reflection of a window down the right side */
           linear-gradient(
-            116deg,
-            rgba(255, 255, 255, 0) 24%,
-            rgba(236, 255, 242, 0.17) 32%,
-            rgba(236, 255, 242, 0.05) 40%,
-            rgba(255, 255, 255, 0) 47%
+            93deg,
+            rgba(255, 255, 255, 0) 57%,
+            rgba(222, 255, 237, 0.06) 70%,
+            rgba(230, 255, 241, 0.14) 82%,
+            rgba(222, 255, 237, 0.07) 91%,
+            rgba(255, 255, 255, 0) 98%
           ),
+          /* soft light on the upper left curve of the tube */
           radial-gradient(
-            ellipse 88% 70% at 50% 114%,
-            rgba(150, 255, 190, 0.18) 0%,
-            rgba(150, 255, 190, 0) 55%
+            ellipse 70% 42% at 26% 9%,
+            rgba(224, 255, 238, 0.22) 0%,
+            rgba(224, 255, 238, 0.08) 38%,
+            rgba(224, 255, 238, 0) 70%
+          ),
+          /* faint glow along the bottom curve of the glass */
+          radial-gradient(
+            ellipse 90% 62% at 50% 112%,
+            rgba(150, 255, 190, 0.14) 0%,
+            rgba(150, 255, 190, 0) 56%
           );
         mix-blend-mode: screen;
       }
       #intro-crt .crt-glare::before {
         content: "";
         position: absolute;
-        left: 6%;
-        top: 5%;
-        width: 38%;
-        height: 31%;
+        right: 7%;
+        top: 6%;
+        width: 34%;
+        height: 42%;
         border-radius: 50%;
         background: radial-gradient(
-          ellipse at 34% 30%,
-          rgba(242, 255, 248, 0.5) 0%,
-          rgba(242, 255, 248, 0.16) 42%,
-          rgba(242, 255, 248, 0) 72%
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.45) 0%,
+          rgba(242, 255, 248, 0.18) 28%,
+          rgba(242, 255, 248, 0) 66%
         );
-        transform: rotate(-14deg);
         filter: blur(6px);
-        opacity: 0.7;
+        opacity: 0.78;
       }
       #intro-crt .crt-content {
         position: relative;
