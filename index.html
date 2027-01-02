@@ -3593,25 +3593,94 @@
           const zA = wild.zone.yA + 90;
           const zB = wild.zone.yB - 90;
           const sc = wild.compact ? 0.86 : 1.1;
+          const grass = wild.grass || [];
+          wild.animals = [];
+          const clearSpot = (x, y, pad) => {
+            if (Math.abs(x - riverCenterAtPageY(y)) < riverW * 0.5 + pad)
+              return false;
+            for (const s of wild.springs)
+              if (Math.hypot(s.x - x, s.y - y) < s.R + pad) return false;
+            for (const g of wild.geysers)
+              if (Math.hypot(g.x - x, g.y - y) < g.R + pad) return false;
+            return true;
+          };
+          /* bison: some graze on a grass patch, some lie down, some walk to grass */
+          const bisonCount = wild.compact ? 2 : 4;
+          const poses = ["graze", "rest", "walk", "graze"];
+          for (let i = 0; i < bisonCount; i++) {
+            const state = poses[i % poses.length];
+            let x = 0,
+              y = 0,
+              placed = false;
+            if (grass.length) {
+              const g = grass[i % grass.length];
+              x = g.x + rand(-0.35, 0.35) * g.R;
+              y = clamp(g.y + rand(-0.28, 0.28) * g.R, zA, zB);
+              placed = clearSpot(x, y, 18);
+            }
+            if (!placed) {
+              for (let a = 0; a < 200; a++) {
+                y = rand(zA, zB);
+                x = rand(34, w - 34);
+                if (clearSpot(x, y, 30)) {
+                  placed = true;
+                  break;
+                }
+              }
+            }
+            const ang = Math.random() * Math.PI * 2;
+            const sp = rand(7, 11);
+            const an = {
+              kind: "bison",
+              x,
+              y,
+              vx: Math.cos(ang) * sp,
+              vy: Math.sin(ang) * sp,
+              ang,
+              scale: 20 * sc * 0.9,
+              phase: Math.random() * Math.PI * 2,
+              pause: 0,
+              speed: sp,
+              state,
+              timer:
+                state === "graze"
+                  ? rand(4, 10)
+                  : state === "rest"
+                    ? rand(8, 16)
+                    : 0,
+              target: -1,
+              gx: 0,
+              gy: 0,
+            };
+            if (state === "walk" && grass.length) {
+              let idx = Math.floor(Math.random() * grass.length);
+              if (idx === i % grass.length) idx = (idx + 1) % grass.length;
+              an.target = idx;
+              an.gx = rand(-0.3, 0.3) * grass[idx].R;
+              an.gy = rand(-0.24, 0.24) * grass[idx].R;
+              const dx = grass[idx].x + an.gx - an.x;
+              const dy = grass[idx].y + an.gy - an.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              an.vx = (dx / dist) * sp;
+              an.vy = (dy / dist) * sp;
+              an.ang = Math.atan2(an.vy, an.vx);
+            } else if (state !== "walk") {
+              an.vx = 0;
+              an.vy = 0;
+            }
+            wild.animals.push(an);
+          }
+          /* wolves and coyotes roam the whole zone */
           const defs = [
-            ["bison", wild.compact ? 2 : 4, 20, 7, 11, 0.9],
             ["wolf", wild.compact ? 2 : 3, 10, 18, 30, 1],
             ["coyote", wild.compact ? 1 : 2, 8.5, 21, 36, 1],
           ];
-          wild.animals = [];
           for (const [kind, count, body, sMin, sMax, mul] of defs) {
             let placed = 0;
             for (let tries = 0; tries < 200 && placed < count; tries++) {
               const y = rand(zA, zB);
-              const rx = riverCenterAtPageY(y);
               const x = rand(34, w - 34);
-              if (Math.abs(x - rx) < riverW * 0.5 + 40) continue;
-              let clear = true;
-              for (const s of wild.springs)
-                if (Math.hypot(s.x - x, s.y - y) < s.R + 26) clear = false;
-              for (const g of wild.geysers)
-                if (Math.hypot(g.x - x, g.y - y) < g.R + 26) clear = false;
-              if (!clear) continue;
+              if (!clearSpot(x, y, 30)) continue;
               const ang = Math.random() * Math.PI * 2;
               const sp = rand(sMin, sMax);
               wild.animals.push({
@@ -3620,6 +3689,7 @@
                 y,
                 vx: Math.cos(ang) * sp,
                 vy: Math.sin(ang) * sp,
+                ang,
                 scale: body * sc * mul,
                 phase: Math.random() * Math.PI * 2,
                 pause: rand(0, 2.5),
@@ -3629,15 +3699,25 @@
             }
           }
         }
-        function drawBison(ctx, sx, sy, angle, phase, S) {
+        function drawBison(ctx, sx, sy, angle, phase, S, state) {
           ctx.save();
           ctx.translate(sx, sy);
+          const resting = state === "rest";
+          const grazing = state === "graze";
           /* soft ground shadow, offset a little to the side */
           ctx.save();
           ctx.rotate(angle);
           ctx.fillStyle = "rgba(24, 18, 10, 0.2)";
           ctx.beginPath();
-          ctx.ellipse(0.02 * S, 0.24 * S, 1.02 * S, 0.5 * S, 0, 0, 6.2832);
+          ctx.ellipse(
+            0.02 * S,
+            0.24 * S,
+            1.0 * S,
+            (resting ? 0.57 : 0.5) * S,
+            0,
+            0,
+            6.2832,
+          );
           ctx.fill();
           ctx.restore();
           ctx.rotate(angle);
@@ -3649,29 +3729,29 @@
             return v - Math.floor(v);
           };
 
-          /* legs: short dark strokes angled back, mostly hidden by the coat */
-          ctx.strokeStyle = "rgb(30, 21, 13)";
-          ctx.lineWidth = Math.max(1.4, 0.14 * S);
-          for (let i = 0; i < 4; i++) {
-            const front = i < 2 ? 0.5 : -0.4;
-            const sd = i % 2 ? 1 : -1;
-            const swing = Math.sin(phase + i * 1.7) * 0.07 * S;
-            const yEdge = i < 2 ? 0.56 : 0.4;
-            ctx.beginPath();
-            ctx.moveTo(front * S, sd * yEdge * S);
-            ctx.lineTo(front * S - 0.14 * S + swing, sd * (yEdge + 0.1) * S);
-            ctx.stroke();
+          /* legs: short dark strokes angled back, tucked in when lying down */
+          if (!resting) {
+            ctx.strokeStyle = "rgb(40, 26, 16)";
+            ctx.lineWidth = Math.max(1.4, 0.14 * S);
+            for (let i = 0; i < 4; i++) {
+              const front = i < 2 ? 0.5 : -0.4;
+              const sd = i % 2 ? 1 : -1;
+              const swing = Math.sin(phase + i * 1.7) * 0.07 * S;
+              const yEdge = i < 2 ? 0.56 : 0.4;
+              ctx.beginPath();
+              ctx.moveTo(front * S, sd * yEdge * S);
+              ctx.lineTo(front * S - 0.14 * S + swing, sd * (yEdge + 0.1) * S);
+              ctx.stroke();
+            }
           }
 
-          /* body: a big round shoulder mass joined to a small round rump */
+          /* body: smooth egg shape, big shoulders and a smaller rump */
           const cxB = -0.035,
             hxB = 0.915;
           const wAt = (x) => {
             const u = (x - cxB) / hxB;
             if (Math.abs(u) >= 1) return 0;
-            /* egg shape: big rounded shoulders, smaller rounded rump */
-            let w = Math.sqrt(1 - u * u) * (1 + 0.3 * u) / 1.3;
-            /* soft shoulder bulge */
+            let w = (Math.sqrt(1 - u * u) * (1 + 0.24 * u)) / 1.24;
             w *= 1 + 0.14 * Math.exp(-((x - 0.26) * (x - 0.26)) / 0.14);
             return w;
           };
@@ -3696,23 +3776,26 @@
             for (let i = N - 1; i >= 0; i--) ctx.lineTo(left[i][0], -left[i][1]);
             ctx.closePath();
           };
+          /* lying down: the body is a little wider and shorter */
+          ctx.save();
+          if (resting) ctx.scale(0.96, 1.08);
           const coat = ctx.createRadialGradient(
-            0.32 * S,
+            0.3 * S,
             -0.1 * S,
             0.05 * S,
             0.04 * S,
             0,
             1.08 * S,
           );
-          coat.addColorStop(0, "rgb(96, 67, 43)");
-          coat.addColorStop(0.32, "rgb(70, 48, 31)");
-          coat.addColorStop(0.68, "rgb(49, 34, 22)");
-          coat.addColorStop(1, "rgb(32, 22, 14)");
+          coat.addColorStop(0, "rgb(154, 96, 56)");
+          coat.addColorStop(0.32, "rgb(118, 69, 40)");
+          coat.addColorStop(0.68, "rgb(88, 50, 29)");
+          coat.addColorStop(1, "rgb(64, 36, 21)");
           ctx.fillStyle = coat;
           bodyPath();
           ctx.fill();
 
-          /* shading clipped to the body: dark woolly cape, lighter rump */
+          /* shading clipped to the body: darker woolly mane, lighter rump */
           ctx.save();
           bodyPath();
           ctx.clip();
@@ -3724,9 +3807,9 @@
             0,
             0.72 * S,
           );
-          cape.addColorStop(0, "rgba(24, 16, 10, 0.8)");
-          cape.addColorStop(0.5, "rgba(27, 18, 11, 0.58)");
-          cape.addColorStop(1, "rgba(30, 20, 13, 0)");
+          cape.addColorStop(0, "rgba(46, 24, 12, 0.7)");
+          cape.addColorStop(0.5, "rgba(48, 26, 13, 0.46)");
+          cape.addColorStop(1, "rgba(50, 28, 14, 0)");
           ctx.fillStyle = cape;
           ctx.fillRect(-1.1 * S, -0.9 * S, 2.2 * S, 1.8 * S);
           const rump = ctx.createRadialGradient(
@@ -3737,19 +3820,24 @@
             0,
             0.52 * S,
           );
-          rump.addColorStop(0, "rgba(142, 104, 68, 0.5)");
-          rump.addColorStop(0.55, "rgba(118, 84, 54, 0.22)");
-          rump.addColorStop(1, "rgba(118, 84, 54, 0)");
+          rump.addColorStop(0, "rgba(186, 122, 72, 0.34)");
+          rump.addColorStop(0.55, "rgba(168, 108, 62, 0.16)");
+          rump.addColorStop(1, "rgba(168, 108, 62, 0)");
           ctx.fillStyle = rump;
           ctx.fillRect(-1.1 * S, -0.9 * S, 2.2 * S, 1.8 * S);
-          const glint = ctx.createLinearGradient(-0.3 * S, -0.34 * S, 0.16 * S, 0.32 * S);
-          glint.addColorStop(0, "rgba(172, 134, 94, 0.24)");
-          glint.addColorStop(1, "rgba(172, 134, 94, 0)");
+          const glint = ctx.createLinearGradient(
+            -0.3 * S,
+            -0.34 * S,
+            0.16 * S,
+            0.32 * S,
+          );
+          glint.addColorStop(0, "rgba(198, 138, 88, 0.22)");
+          glint.addColorStop(1, "rgba(206, 146, 94, 0)");
           ctx.fillStyle = glint;
           ctx.fillRect(-0.8 * S, -0.55 * S, 1.3 * S, 1.1 * S);
           ctx.restore();
 
-          /* light and dark curls, scattered so no pattern shows */
+          /* soft fur curls, scattered so no pattern shows */
           ctx.lineWidth = Math.max(0.7, 0.045 * S);
           for (let i = 0; i < 14; i++) {
             const a = rnd(i + 3) * 6.2832;
@@ -3759,69 +3847,98 @@
             const rot = rnd(i + 23) * 6.2832;
             ctx.strokeStyle =
               i % 3 === 0
-                ? "rgba(126, 93, 62, 0.3)"
-                : "rgba(22, 15, 10, 0.26)";
+                ? "rgba(176, 114, 68, 0.3)"
+                : "rgba(52, 30, 16, 0.26)";
             ctx.beginPath();
             ctx.arc(px, py, 0.07 * S, rot, rot + 1.9);
             ctx.stroke();
           }
           /* tail: a short thin line over the rump with a small dark tuft */
-          const sway = Math.sin(phase * 0.8) * 0.05 * S;
-          ctx.strokeStyle = "rgb(42, 29, 18)";
+          const sway = Math.sin(phase * 0.8) * (resting ? 0.012 : 0.05) * S;
+          ctx.strokeStyle = "rgb(54, 33, 19)";
           ctx.lineWidth = Math.max(1, 0.06 * S);
           ctx.beginPath();
           ctx.moveTo(-0.6 * S, 0.04 * S);
-          ctx.quadraticCurveTo(-0.8 * S, sway * 0.5 + 0.1 * S, -0.9 * S, sway + 0.1 * S);
+          ctx.quadraticCurveTo(
+            -0.8 * S,
+            sway * 0.5 + 0.1 * S,
+            -0.9 * S,
+            sway + 0.1 * S,
+          );
           ctx.stroke();
-          ctx.fillStyle = "rgb(26, 18, 11)";
+          ctx.fillStyle = "rgb(30, 19, 11)";
           ctx.beginPath();
           ctx.ellipse(-0.92 * S, sway + 0.1 * S, 0.075 * S, 0.055 * S, 0, 0, 6.2832);
           ctx.fill();
+          ctx.restore();
 
-          /* head: low, dark and woolly, with a broad forehead */
-          ctx.fillStyle = "rgb(31, 21, 14)";
+          /* head: dark and low. Its place depends on what the bison is doing.
+             walk: looks ahead. graze: lowered with a small bobbing motion.
+             rest: tucked against the flank. */
+          let hx = 0.88,
+            hy = 0,
+            hrot = 0,
+            hs = 1;
+          if (grazing) {
+            const bob = Math.sin(phase * 1.6);
+            hx = 0.84 + bob * 0.022;
+            hrot = bob * 0.06;
+            hs = 0.94;
+          } else if (resting) {
+            hx = 0.56;
+            hy = 0.33;
+            hrot = 2.35;
+            hs = 0.92;
+          }
+          ctx.save();
+          ctx.translate(hx * S, hy * S);
+          ctx.rotate(hrot);
+          ctx.scale(hs, hs);
+          /* dark woolly poll, face, muzzle and nose */
+          ctx.fillStyle = "rgb(40, 25, 15)";
           ctx.beginPath();
-          ctx.ellipse(0.8 * S, 0, 0.27 * S, 0.28 * S, 0, 0, 6.2832);
+          ctx.ellipse(-0.08 * S, 0, 0.27 * S, 0.28 * S, 0, 0, 6.2832);
           ctx.fill();
-          ctx.fillStyle = "rgb(30, 21, 13)";
+          ctx.fillStyle = "rgb(42, 27, 16)";
           ctx.beginPath();
-          ctx.ellipse(0.98 * S, 0, 0.19 * S, 0.21 * S, 0, 0, 6.2832);
+          ctx.ellipse(0.1 * S, 0, 0.19 * S, 0.21 * S, 0, 0, 6.2832);
           ctx.fill();
-          ctx.fillStyle = "rgb(40, 28, 18)";
+          ctx.fillStyle = "rgb(58, 38, 23)";
           ctx.beginPath();
-          ctx.ellipse(1.11 * S, 0, 0.13 * S, 0.13 * S, 0, 0, 6.2832);
+          ctx.ellipse(0.23 * S, 0, 0.13 * S, 0.13 * S, 0, 0, 6.2832);
           ctx.fill();
           ctx.fillStyle = "rgb(14, 10, 6)";
           ctx.beginPath();
-          ctx.ellipse(1.18 * S, 0, 0.05 * S, 0.065 * S, 0, 0, 6.2832);
+          ctx.ellipse(0.3 * S, 0, 0.05 * S, 0.065 * S, 0, 0, 6.2832);
           ctx.fill();
           /* soft light on the forehead */
-          ctx.fillStyle = "rgba(78, 54, 35, 0.22)";
+          ctx.fillStyle = "rgba(88, 58, 36, 0.22)";
           ctx.beginPath();
-          ctx.ellipse(0.88 * S, -0.05 * S, 0.17 * S, 0.16 * S, 0, 0, 6.2832);
+          ctx.ellipse(0.02 * S, -0.05 * S, 0.17 * S, 0.16 * S, 0, 0, 6.2832);
           ctx.fill();
           /* ears */
-          ctx.fillStyle = "rgb(54, 38, 25)";
+          ctx.fillStyle = "rgb(58, 39, 24)";
           for (const sd of [-1, 1]) {
             ctx.beginPath();
-            ctx.ellipse(0.82 * S, sd * 0.24 * S, 0.06 * S, 0.038 * S, sd * 0.7, 0, 6.2832);
+            ctx.ellipse(-0.06 * S, sd * 0.26 * S, 0.06 * S, 0.038 * S, sd * 0.7, 0, 6.2832);
             ctx.fill();
           }
           /* horns: short tan crescent hugging each side of the head */
           for (const sd of [-1, 1]) {
-            ctx.strokeStyle = "rgb(40, 32, 24)";
-            ctx.lineWidth = Math.max(1.9, 0.1 * S);
+            ctx.strokeStyle = "rgb(44, 30, 18)";
+            ctx.lineWidth = Math.max(1.8, 0.09 * S);
             ctx.beginPath();
-            ctx.moveTo(0.88 * S, sd * 0.18 * S);
-            ctx.quadraticCurveTo(0.99 * S, sd * 0.33 * S, 1.05 * S, sd * 0.24 * S);
+            ctx.moveTo(-0.02 * S, sd * 0.2 * S);
+            ctx.quadraticCurveTo(0.08 * S, sd * 0.32 * S, 0.13 * S, sd * 0.23 * S);
             ctx.stroke();
-            ctx.strokeStyle = "rgb(170, 152, 118)";
-            ctx.lineWidth = Math.max(1.2, 0.058 * S);
+            ctx.strokeStyle = "rgb(172, 152, 118)";
+            ctx.lineWidth = Math.max(1.1, 0.05 * S);
             ctx.beginPath();
-            ctx.moveTo(0.89 * S, sd * 0.19 * S);
-            ctx.quadraticCurveTo(0.99 * S, sd * 0.31 * S, 1.05 * S, sd * 0.24 * S);
+            ctx.moveTo(-0.01 * S, sd * 0.21 * S);
+            ctx.quadraticCurveTo(0.08 * S, sd * 0.3 * S, 0.13 * S, sd * 0.23 * S);
             ctx.stroke();
           }
+          ctx.restore();
           ctx.restore();
         }
         function drawCanine(ctx, sx, sy, angle, phase, S, isWolf) {
@@ -4061,9 +4178,83 @@
           /* Local wildlife: bison, wolves and coyotes stay inside the Yellowstone zone */
           const zTop = wild.zone.yA + 80;
           const zBot = wild.zone.yB - 80;
+          const grass = wild.grass || [];
           for (const an of wild.animals) {
-            if (!reduceMotion) {
-              an.phase += dt * (an.kind === "bison" ? 2.2 : 5.2);
+            if (an.kind === "bison") {
+              if (!reduceMotion) {
+                an.phase += dt * (an.state === "walk" ? 2.2 : 1.1);
+                if (an.state === "walk") {
+                  const g = an.target >= 0 ? grass[an.target] : null;
+                  if (g) {
+                    const tx = g.x + an.gx,
+                      ty = g.y + an.gy;
+                    const dx = tx - an.x,
+                      dy = ty - an.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 5) {
+                      an.state = Math.random() < 0.68 ? "graze" : "rest";
+                      an.timer =
+                        an.state === "graze" ? rand(5, 10) : rand(8, 16);
+                      an.vx = 0;
+                      an.vy = 0;
+                    } else {
+                      an.vx += ((dx / dist) * an.speed - an.vx) * Math.min(1, dt * 2.4);
+                      an.vy += ((dy / dist) * an.speed - an.vy) * Math.min(1, dt * 2.4);
+                      an.x += an.vx * dt;
+                      an.y += an.vy * dt;
+                      an.ang = Math.atan2(an.vy, an.vx);
+                    }
+                  } else {
+                    an.x += an.vx * dt;
+                    an.y += an.vy * dt;
+                    an.ang = Math.atan2(an.vy, an.vx);
+                  }
+                  /* stay inside the zone and off the river */
+                  if (an.y < zTop || an.y > zBot) {
+                    an.y = clamp(an.y, zTop, zBot);
+                    an.vy = -an.vy;
+                  }
+                  an.x = clamp(an.x, 24, w - 24);
+                  const rx = riverCenterAtPageY(an.y);
+                  if (Math.abs(an.x - rx) < riverW * 0.5 + 30) {
+                    const push = an.x < rx ? -1 : 1;
+                    an.x += push * 60 * dt;
+                    an.vx = push * Math.abs(an.vx || an.speed);
+                    an.ang = Math.atan2(an.vy, an.vx);
+                  }
+                } else {
+                  /* grazing or lying down: stay still, then change activity */
+                  an.timer -= dt;
+                  if (an.timer <= 0) {
+                    if (an.state === "graze") {
+                      an.state = "rest";
+                      an.timer = rand(8, 16);
+                    } else {
+                      an.state = "walk";
+                      if (grass.length) {
+                        let idx = Math.floor(Math.random() * grass.length);
+                        if (idx === an.target) idx = (idx + 1) % grass.length;
+                        an.target = idx;
+                        an.gx = rand(-0.3, 0.3) * grass[idx].R;
+                        an.gy = rand(-0.24, 0.24) * grass[idx].R;
+                        const dx = grass[idx].x + an.gx - an.x,
+                          dy = grass[idx].y + an.gy - an.y;
+                        const dist = Math.hypot(dx, dy) || 1;
+                        an.vx = (dx / dist) * an.speed;
+                        an.vy = (dy / dist) * an.speed;
+                        an.ang = Math.atan2(an.vy, an.vx);
+                      } else {
+                        const a2 = Math.random() * Math.PI * 2;
+                        an.vx = Math.cos(a2) * an.speed;
+                        an.vy = Math.sin(a2) * an.speed;
+                        an.ang = a2;
+                      }
+                    }
+                  }
+                }
+              }
+            } else if (!reduceMotion) {
+              an.phase += dt * 5.2;
               if (an.pause > 0) {
                 an.pause -= dt;
               } else {
@@ -4095,13 +4286,17 @@
                   an.vx = Math.cos(ang) * sp;
                   an.vy = Math.sin(ang) * sp;
                 }
+                an.ang = Math.atan2(an.vy, an.vx);
               }
             }
             const sy = an.y - scrollY;
             if (sy < -60 || sy > h + 60) continue;
-            const ang = Math.atan2(an.vy, an.vx);
-            if (an.kind === "bison") drawBison(ctx, an.x, sy, ang, an.phase, an.scale);
-            else drawCanine(ctx, an.x, sy, ang, an.phase, an.scale, an.kind === "wolf");
+            if (an.kind === "bison") {
+              drawBison(ctx, an.x, sy, an.ang || 0, an.phase, an.scale, an.state);
+            } else {
+              const ang = Math.atan2(an.vy, an.vx);
+              drawCanine(ctx, an.x, sy, ang, an.phase, an.scale, an.kind === "wolf");
+            }
           }
           ctx.globalAlpha = 1;
         }
@@ -4129,6 +4324,7 @@
           k: 1,
           springs: [],
           geysers: [],
+          grass: [],
           animals: [],
         };
         const riverSvg = document.getElementById("river-svg");
@@ -4739,6 +4935,55 @@
           };
 
           /* A hot spring pool from above: white sinter rim, orange and gold bacterial mat, turquoise water */
+          /* A patch of green grass with small tufts, seen from above */
+          const drawGrassPatch = (ctx, cx, cy, R) => {
+            ctx.save();
+            const ph = rnd() * 6.2832;
+            const base = ctx.createRadialGradient(cx, cy, R * 0.12, cx, cy, R);
+            base.addColorStop(0, "rgba(100, 136, 60, 0.62)");
+            base.addColorStop(0.55, "rgba(108, 144, 68, 0.42)");
+            base.addColorStop(1, "rgba(118, 152, 78, 0)");
+            ctx.fillStyle = base;
+            ctx.beginPath();
+            for (let s = 0; s <= 28; s++) {
+              const a = (s / 30) * Math.PI * 2 + 0.2;
+              const wob =
+                1 +
+                0.16 * Math.sin(a * 3 + ph) +
+                0.08 * Math.sin(a * 5 + ph * 2);
+              const px = cx + Math.cos(a) * R * wob;
+              const py = cy + Math.sin(a) * R * 0.8 * wob;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            /* grass tufts: short strokes leaning different ways */
+            const n = Math.round(24 + R * 0.45);
+            ctx.lineCap = "round";
+            for (let i = 0; i < n; i++) {
+              const a = rnd() * 6.2832;
+              const d = Math.sqrt(rnd()) * R * 0.9;
+              const px = cx + Math.cos(a) * d;
+              const py = cy + Math.sin(a) * d * 0.8;
+              const h = rr(3, 5.6) * k;
+              const shade = rnd();
+              ctx.strokeStyle =
+                shade < 0.45
+                  ? "rgba(74, 106, 44, 0.78)"
+                  : shade < 0.8
+                    ? "rgba(126, 156, 76, 0.75)"
+                    : "rgba(150, 172, 96, 0.6)";
+              ctx.lineWidth = Math.max(0.8, 0.9 * k);
+              for (let b = -1; b <= 1; b++) {
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(px + b * h * 0.55 + rr(-0.6, 0.6), py - h);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          };
           const drawHotSpring = (ctx, cx, cy, R) => {
             ctx.save();
             const ph = rnd() * 6.2832;
@@ -5336,6 +5581,35 @@
                 period: rr(7.5, 13),
                 offset: rnd() * 13,
               });
+            }
+            /* grass patches where bison can graze */
+            wild.grass = [];
+            const placeGrass = (R) => {
+              for (let a = 0; a < 60; a++) {
+                const y = rr(caA + 140, caB - 140);
+                const sx = streamXAt(y);
+                const side = rnd() < 0.5 ? -1 : 1;
+                const dist = bank + cw(y) * 1.86 + R + rr(10, 80) * k;
+                const x = sx + side * dist;
+                if (x < R + 12 || x > w - R - 12) continue;
+                let clear = true;
+                for (const o of wild.springs)
+                  if (Math.hypot(o.x - x, o.y - y) < o.R + R + 16) clear = false;
+                for (const o of wild.geysers)
+                  if (Math.hypot(o.x - x, o.y - y) < o.R + R + 14) clear = false;
+                for (const o of wild.grass)
+                  if (Math.hypot(o.x - x, o.y - y) < o.R + R + 10) clear = false;
+                if (clear) return { x, y };
+              }
+              return null;
+            };
+            const grassCount = compact ? 4 : 8;
+            for (let i = 0; i < grassCount; i++) {
+              const R = rr(28, 48) * k;
+              const spot = placeGrass(R);
+              if (!spot) continue;
+              drawGrassPatch(ctx, spot.x, spot.y, R);
+              wild.grass.push({ x: spot.x, y: spot.y, R: R });
             }
             wild.zone = { yA: caA, yB: caB };
             wild.compact = compact;
