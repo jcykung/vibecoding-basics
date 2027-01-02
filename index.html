@@ -3524,8 +3524,8 @@
    ░███    ░██░██░█████   ░███████       ░██████   ░███████   ░█████░██ ░██░██    ░██  ░█████░██
                                                                                              ░██
                                                                                        ░███████</pre>
-                <pre class="crt-ascii crt-ascii-wide">    ░████                        ░██████████        ░██
-   ░██                           ░██                ░██
+                <pre class="crt-ascii crt-ascii-wide">    ░████                        ░██████████        ░██                                     ░██
+   ░██                           ░██                ░██                                     ░██
 ░████████  ░███████  ░██░████    ░██          ░████████ ░██    ░██  ░███████   ░██████   ░████████  ░███████  ░██░████  ░███████
    ░██    ░██    ░██ ░███        ░█████████  ░██    ░██ ░██    ░██ ░██    ░██       ░██     ░██    ░██    ░██ ░███     ░██
    ░██    ░██    ░██ ░██         ░██         ░██    ░██ ░██    ░██ ░██         ░███████     ░██    ░██    ░██ ░██       ░███████
@@ -3650,13 +3650,30 @@
         const CASE_PULL_SOFT = 340;
         /* The title monitor appears only after about 200px of circuit board is visible. */
         const CASE_PULL_OPEN_GAP = 200;
-        let casePull = 0;
+        /* The gap moves on a spring instead of jumping with each finger sample. While the
+           finger drags, a stiff spring follows it closely and smooths the small steps. When
+           the drag ends or passes the open point, a softer spring lets the page bounce back
+           up like elastic. The monitor opens only after the page is fully back up. */
+        const PULL_FOLLOW_STIFF = 1400;
+        const PULL_FOLLOW_DAMP = 75;
+        const PULL_BOUNCE_STIFF = 180;
+        const PULL_BOUNCE_DAMP = 27;
+        const PULL_INTRO_BEAT_MS = 90;
+        let casePull = 0; // gap shown now, in px
+        let casePullTarget = 0; // gap the finger asks for, in px
+        let casePullVel = 0; // gap speed, px per second
+        let casePullRaf = 0;
+        let casePullLast = 0;
+        let casePullMode = "idle"; // "idle" | "track" | "bounce"
+        let casePullIntroPending = false;
+        let casePullIntroTimer = 0;
         let caseBoard = null;
         let caseBoardLiveTimer = null;
         function startCaseBoard() {
           if (!caseBoard) return;
           clearTimeout(caseBoardLiveTimer);
-          caseBoard.classList.add("is-live");
+          if (!caseBoard.classList.contains("is-live"))
+            caseBoard.classList.add("is-live");
         }
         function stopCaseBoardSoon() {
           if (!caseBoard) return;
@@ -3670,32 +3687,141 @@
           clearTimeout(caseBoardLiveTimer);
           if (caseBoard) caseBoard.classList.remove("is-live");
         }
+        function applyCasePull() {
+          if (casePull > 0.05) {
+            document.body.classList.add("case-pulling");
+            document.body.style.translate = `0 ${casePull.toFixed(2)}px`;
+            startCaseBoard();
+          } else {
+            document.body.style.translate = "";
+            document.body.classList.remove("case-pulling");
+          }
+        }
+        function stepCasePull(now) {
+          casePullRaf = 0;
+          const dt = Math.min(
+            0.032,
+            Math.max(0.001, (now - casePullLast) / 1000),
+          );
+          casePullLast = now;
+          const bounce = casePullMode === "bounce";
+          const k = bounce ? PULL_BOUNCE_STIFF : PULL_FOLLOW_STIFF;
+          const c = bounce ? PULL_BOUNCE_DAMP : PULL_FOLLOW_DAMP;
+          /* small steps keep the spring stable when a frame is late */
+          const steps = Math.max(1, Math.ceil(dt / 0.004));
+          const h = dt / steps;
+          for (let i = 0; i < steps; i++) {
+            const a = -k * (casePull - casePullTarget) - c * casePullVel;
+            casePullVel += a * h;
+            casePull += casePullVel * h;
+          }
+          if (casePull < 0) {
+            casePull = 0;
+            if (casePullVel < 0) casePullVel = 0;
+          } else if (casePull > CASE_PULL_MAX) {
+            casePull = CASE_PULL_MAX;
+            if (casePullVel > 0) casePullVel = 0;
+          }
+          applyCasePull();
+          /* Show the title only after the board has opened fully (about 200px). A short
+             pull never reaches this point: it just bounces back up. */
+          if (
+            !bounce &&
+            !casePullIntroPending &&
+            casePullTarget >= CASE_PULL_OPEN_GAP - 0.5 &&
+            casePull >= CASE_PULL_OPEN_GAP - 0.6
+          ) {
+            triggerCaseIntro();
+            return;
+          }
+          const atRest =
+            Math.abs(casePull - casePullTarget) < 0.25 &&
+            Math.abs(casePullVel) < 4;
+          if (atRest) {
+            casePullVel = 0;
+            if (bounce) {
+              finishCaseBounce();
+              return;
+            }
+            if (casePullTarget <= 0.05 || casePull <= 0.05) {
+              casePull = 0;
+              casePullTarget = 0;
+              casePullMode = "idle";
+              applyCasePull();
+              stopCaseBoardSoon();
+            }
+            return;
+          }
+          casePullRaf = requestAnimationFrame(stepCasePull);
+        }
+        function startCasePullLoop() {
+          if (casePullRaf) return;
+          casePullLast = performance.now();
+          casePullRaf = requestAnimationFrame(stepCasePull);
+        }
         function setCasePull(raw) {
+          if (casePullIntroPending) return;
           /* the gap opens with resistance, so it moves less and less as you pull */
           const next =
             raw <= 0 ? 0 : CASE_PULL_MAX * Math.tanh(raw / CASE_PULL_SOFT);
-          if (next > 0.4) {
-            casePull = next;
-            document.body.classList.add("case-pulling");
-            document.body.style.translate = `0 ${next.toFixed(1)}px`;
-            startCaseBoard();
-          } else {
-            resetCasePull();
+          casePullTarget = next <= 0.4 ? 0 : next;
+          casePullMode = "track";
+          startCasePullLoop();
+        }
+        function startCaseBounce() {
+          if (casePullMode === "bounce") return;
+          casePullMode = "bounce";
+          casePullTarget = 0;
+          if (casePull <= 0.25) {
+            finishCaseBounce();
+            return;
+          }
+          /* let the elastic take the last finger speed, so the page does not fly down */
+          casePullVel *= 0.35;
+          startCasePullLoop();
+        }
+        function finishCaseBounce() {
+          if (casePullRaf) cancelAnimationFrame(casePullRaf);
+          casePullRaf = 0;
+          casePull = 0;
+          casePullTarget = 0;
+          casePullVel = 0;
+          casePullMode = "idle";
+          applyCasePull();
+          stopCaseBoardSoon();
+          if (casePullIntroPending) {
+            casePullIntroPending = false;
+            clearTimeout(casePullIntroTimer);
+            /* a short beat at rest, so the page is seen fully back up before the monitor opens */
+            casePullIntroTimer = setTimeout(() => {
+              if (casePullMode === "idle") openIntro();
+            }, PULL_INTRO_BEAT_MS);
           }
         }
         function resetCasePull() {
-          if (casePull === 0 && !document.body.style.translate) return;
-          casePull = 0;
-          /* drop the drag class first, so the page springs back up smoothly */
-          document.body.classList.remove("case-pulling");
-          document.body.style.translate = "";
-          stopCaseBoardSoon();
+          if (casePullIntroPending) return;
+          startCaseBounce();
+        }
+        function triggerCaseIntro() {
+          if (casePullIntroPending || casePullMode === "bounce") return;
+          casePullIntroPending = true;
+          topPullArmed = false;
+          topIntroPull = 0;
+          introWheelPull = 0;
+          clearTimeout(introWheelTimer);
+          startCaseBounce();
         }
         function snapCasePull() {
           /* close the gap at once, before the fixed title monitor is shown */
           stopCaseBoardNow();
-          if (casePull === 0 && !document.body.style.translate) return;
+          casePullIntroPending = false;
+          clearTimeout(casePullIntroTimer);
+          if (casePullRaf) cancelAnimationFrame(casePullRaf);
+          casePullRaf = 0;
           casePull = 0;
+          casePullTarget = 0;
+          casePullVel = 0;
+          casePullMode = "idle";
           document.body.classList.add("case-pulling");
           document.body.style.translate = "";
           void document.body.offsetWidth;
@@ -3780,10 +3906,6 @@
               e.preventDefault();
               topIntroPull += y - topPullY;
               setCasePull(topIntroPull);
-              if (casePull >= CASE_PULL_OPEN_GAP) {
-                topIntroPull = 0;
-                openIntro();
-              }
             } else {
               if (topIntroPull > 0) {
                 topIntroPull = 0;
@@ -3809,9 +3931,14 @@
             const now = performance.now();
             const quietFor = now - lastWheelAt;
             lastWheelAt = now;
+            /* Scroll amounts come in pixels, lines or pages. Convert them all to pixels, so a
+               mouse wheel and a trackpad pull the board by the same amount of work. */
+            const dy =
+              e.deltaY *
+              (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
             const atTop =
               (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            if (!atTop || e.deltaY >= 0 || e.ctrlKey) {
+            if (!atTop || dy >= 0 || e.ctrlKey) {
               if (introWheelPull > 0) {
                 introWheelPull = 0;
                 resetCasePull();
@@ -3824,13 +3951,8 @@
               if (quietFor < 180 || now - atTopSince < 120) return;
             }
             if (e.cancelable) e.preventDefault();
-            introWheelPull += -e.deltaY;
+            introWheelPull += -dy;
             setCasePull(introWheelPull);
-            if (casePull >= CASE_PULL_OPEN_GAP) {
-              introWheelPull = 0;
-              openIntro();
-              return;
-            }
             clearTimeout(introWheelTimer);
             introWheelTimer = setTimeout(() => {
               introWheelPull = 0;
