@@ -584,6 +584,284 @@
         display: flex;
       }
 
+      /* Intro slide: a green monochrome CRT monitor that pops out of the river at the top */
+      #intro-crt {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(10px, 3vw, 34px);
+        background: rgba(2, 10, 6, 0.5);
+        -webkit-backdrop-filter: blur(10px) saturate(0.8);
+        backdrop-filter: blur(10px) saturate(0.8);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        perspective: 1000px;
+        transition:
+          opacity 0.4s ease,
+          visibility 0s linear 0.4s;
+      }
+      #intro-crt.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.35s ease;
+      }
+      #intro-crt.is-closing {
+        opacity: 0;
+        visibility: visible;
+        pointer-events: none;
+        transition: opacity 0.5s ease 0.12s;
+      }
+      #intro-crt .crt-monitor {
+        --crt-from-x: 0px;
+        position: relative;
+        width: min(92vw, 1040px);
+        height: min(84vh, 680px);
+        max-height: calc(100vh - 24px);
+        padding: clamp(12px, 2.4vw, 30px);
+        padding-bottom: clamp(20px, 3vw, 36px);
+        border-radius: clamp(18px, 3vw, 38px);
+        background: linear-gradient(
+          145deg,
+          #e9e3d4 0%,
+          #d3ccb9 35%,
+          #a9a494 70%,
+          #7d796d 100%
+        );
+        box-shadow:
+          0 34px 90px -24px rgba(0, 0, 0, 0.65),
+          inset 0 2px 3px rgba(255, 255, 255, 0.65),
+          inset 0 -10px 24px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        transform-origin: 50% 60%;
+        will-change: transform, opacity;
+      }
+      #intro-crt.is-open .crt-monitor {
+        animation: crt-emerge 0.95s cubic-bezier(0.16, 0.9, 0.24, 1.12) both;
+      }
+      #intro-crt.is-closing .crt-monitor {
+        animation: crt-return 0.62s cubic-bezier(0.5, 0, 0.82, 0.35) both;
+      }
+      @keyframes crt-emerge {
+        0% {
+          opacity: 0;
+          transform: translate(var(--crt-from-x), -54vh) scale(0.035)
+            rotateX(48deg);
+          filter: brightness(1.5);
+        }
+        55% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1.035) rotateX(-2deg);
+          filter: brightness(1.08);
+        }
+        100% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1) rotateX(0deg);
+          filter: brightness(1);
+        }
+      }
+      @keyframes crt-return {
+        0% {
+          opacity: 1;
+          transform: translate(0, 0) scale(1) rotateX(0deg);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--crt-from-x), -54vh) scale(0.03)
+            rotateX(42deg);
+        }
+      }
+      @media (max-width: 900px) {
+        #intro-crt .crt-monitor {
+          --crt-from-x: calc(30px - 50vw);
+          transform-origin: 50% 55%;
+        }
+      }
+      #intro-crt .crt-bezel {
+        flex: 1;
+        min-height: 0;
+        padding: clamp(8px, 1.7vw, 20px);
+        border-radius: clamp(14px, 2.4vw, 30px);
+        background: #1a1d1a;
+        box-shadow:
+          inset 0 0 0 2px #0c0e0c,
+          inset 0 10px 22px rgba(0, 0, 0, 0.85);
+        display: flex;
+      }
+      #intro-crt .crt-screen {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(10px, 2.3vw, 30px);
+        border-radius: 28px / 22px;
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          #0d3216 0%,
+          #061b0b 52%,
+          #020a04 100%
+        );
+        box-shadow:
+          inset 0 0 46px rgba(0, 0, 0, 0.92),
+          inset 0 0 110px rgba(56, 255, 120, 0.09);
+        color: #8dffa8;
+      }
+      #intro-crt .crt-screen::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.24) 0 1px,
+          rgba(0, 0, 0, 0) 1px 3px
+        );
+        z-index: 2;
+      }
+      #intro-crt .crt-screen::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse at 50% 45%,
+            rgba(0, 0, 0, 0) 48%,
+            rgba(0, 0, 0, 0.68) 100%
+          ),
+          linear-gradient(
+            120deg,
+            rgba(255, 255, 255, 0.06) 0%,
+            rgba(255, 255, 255, 0) 32%
+          );
+        z-index: 3;
+      }
+      #intro-crt .crt-content {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        text-align: center;
+        font-family:
+          "Print Char 21", "Apple II", "VT323", "Courier New", Courier,
+          ui-monospace, monospace;
+        font-weight: 700;
+        color: #8dffa8;
+        text-shadow:
+          0 0 4px rgba(105, 255, 155, 0.9),
+          0 0 14px rgba(55, 255, 120, 0.5);
+        animation: crt-flicker 4.5s steps(1, end) infinite;
+      }
+      #intro-crt .crt-ascii {
+        margin: 0 auto;
+        font-family: inherit;
+        font-weight: inherit;
+        font-size: clamp(9px, 2.45vw, 16px);
+        line-height: 1.08;
+        letter-spacing: 0.02em;
+        white-space: pre;
+        color: inherit;
+        text-shadow: inherit;
+      }
+      #intro-crt .crt-for {
+        margin-top: clamp(6px, 1.2vh, 14px);
+        font-size: clamp(12px, 2.4vw, 21px);
+        letter-spacing: 0.22em;
+      }
+      #intro-crt .crt-by,
+      #intro-crt .crt-goto,
+      #intro-crt .crt-press {
+        margin-top: clamp(6px, 1.3vh, 16px);
+        font-size: clamp(11px, 2.25vw, 20px);
+        letter-spacing: 0.04em;
+      }
+      #intro-crt .crt-goto {
+        color: #c4ffd4;
+      }
+      #intro-crt .crt-press {
+        margin-top: clamp(10px, 2.2vh, 26px);
+      }
+      #intro-crt .crt-cursor {
+        display: inline-block;
+        width: 0.62em;
+        height: 1em;
+        margin-left: 0.16em;
+        vertical-align: -0.14em;
+        background: #8dffa8;
+        box-shadow: 0 0 6px rgba(96, 255, 146, 0.95);
+        animation: crt-blink 1s steps(1, end) infinite;
+      }
+      @keyframes crt-blink {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+      @keyframes crt-flicker {
+        0%,
+        92%,
+        100% {
+          opacity: 1;
+        }
+        93% {
+          opacity: 0.94;
+        }
+        95% {
+          opacity: 0.98;
+        }
+        97% {
+          opacity: 0.92;
+        }
+      }
+      #intro-crt .crt-led {
+        position: absolute;
+        right: clamp(20px, 3.4vw, 44px);
+        bottom: clamp(8px, 1.5vw, 16px);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #62ff92;
+        box-shadow:
+          0 0 8px rgba(80, 255, 140, 0.9),
+          inset 0 0 2px rgba(0, 0, 0, 0.5);
+      }
+      @media (max-height: 560px) {
+        #intro-crt .crt-monitor {
+          height: min(92vh, 680px);
+        }
+        #intro-crt .crt-ascii {
+          font-size: clamp(7px, 1.9vw, 13px);
+        }
+        #intro-crt .crt-for,
+        #intro-crt .crt-by,
+        #intro-crt .crt-goto,
+        #intro-crt .crt-press {
+          font-size: clamp(9px, 1.9vw, 16px);
+          margin-top: 4px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #intro-crt .crt-monitor,
+        #intro-crt .crt-content,
+        #intro-crt .crt-cursor {
+          animation: none;
+        }
+        #intro-crt .crt-cursor {
+          opacity: 1;
+        }
+      }
+
       #ocean-canvas {
         cursor: crosshair;
       }
@@ -2894,6 +3172,42 @@
       </div>
     </div>
 
+    <!-- Intro slide: green CRT monitor that pops out of the river when you scroll up past the top -->
+    <div
+      id="intro-crt"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Vibe Coding for Educators intro slide"
+      tabindex="-1"
+    >
+      <div class="crt-monitor">
+        <div class="crt-bezel">
+          <div class="crt-screen">
+            <div class="crt-content">
+              <pre class="crt-ascii">__   __ ___ ____  _____
+\ \ / /|_ _| __ )| ____|
+ \ V /  | ||  _ \|  _|
+  | |   | || |_) | |___
+  |_|  |___|____/|_____|
+  ____ ___  ____  ___ _   _  ____
+ / ___/ _ \|  _ \|_ _| \ | |/ ___|
+| |  | | | | | | || ||  \| | |  _
+| |__| |_| | |_| || || |\  | |_| |
+ \____\___/|____/|___|_| \_|\____|</pre>
+              <div class="crt-for">FOR EDUCATORS</div>
+              <div class="crt-by">by Jonathan Kung</div>
+              <div class="crt-goto">Goto: eduvibing.vercel.app</div>
+              <div class="crt-press">
+                Press any key to continue...<span class="crt-cursor"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <span class="crt-led"></span>
+      </div>
+    </div>
+
     <!-- =====================================================================
        JAVASCRIPT
        ===================================================================== -->
@@ -2927,25 +3241,116 @@
         /* Stop iPhone Safari from pulling the page down at the top (rubber-band bounce and
            pull-to-refresh). When the page is at the top and one finger drags down, cancel the
            touch so the page stays still; drags up and all other touches scroll as usual. */
+        /* Intro CRT slide: opens when you try to scroll past the top of the page
+           (pull down on a touch screen, or scroll up with a mouse or trackpad).
+           Any key press (or a tap) sends it back into the river. */
+        const introCrt = document.getElementById("intro-crt");
+        let introOpen = false;
+        let introCloseTimer = null;
+        let introCooldownUntil = 0;
+        function openIntro() {
+          if (!introCrt || introOpen) return;
+          if (Date.now() < introCooldownUntil) return;
+          introOpen = true;
+          clearTimeout(introCloseTimer);
+          introCrt.classList.remove("is-closing");
+          void introCrt.offsetWidth;
+          introCrt.classList.add("is-open");
+          document.body.style.overflow = "hidden";
+          introCrt.focus({ preventScroll: true });
+        }
+        function closeIntro() {
+          if (!introCrt || !introOpen) return;
+          introOpen = false;
+          introCrt.classList.remove("is-open");
+          introCrt.classList.add("is-closing");
+          document.body.style.overflow = "";
+          introCooldownUntil = Date.now() + 800;
+          clearTimeout(introCloseTimer);
+          introCloseTimer = setTimeout(() => {
+            introCrt.classList.remove("is-closing");
+          }, 900);
+        }
+        if (introCrt) {
+          introCrt.addEventListener("click", () => {
+            if (introOpen) closeIntro();
+          });
+          document.addEventListener("keydown", (e) => {
+            if (!introOpen) return;
+            e.preventDefault();
+            closeIntro();
+          });
+        }
         let topPullY = 0;
+        let topIntroPull = 0;
         document.addEventListener(
           "touchstart",
           (e) => {
+            topIntroPull = 0;
             if (e.touches.length === 1) topPullY = e.touches[0].clientY;
+          },
+          { passive: true },
+        );
+        document.addEventListener(
+          "touchend",
+          () => {
+            topIntroPull = 0;
+          },
+          { passive: true },
+        );
+        document.addEventListener(
+          "touchcancel",
+          () => {
+            topIntroPull = 0;
           },
           { passive: true },
         );
         document.addEventListener(
           "touchmove",
           (e) => {
+            if (introOpen) return;
             if (e.touches.length !== 1) return;
             const y = e.touches[0].clientY;
             const atTop =
               (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            if (atTop && y > topPullY) e.preventDefault();
+            if (atTop && y > topPullY) {
+              e.preventDefault();
+              topIntroPull += y - topPullY;
+              if (topIntroPull > 70) {
+                topIntroPull = 0;
+                openIntro();
+              }
+            } else if (!atTop) {
+              topIntroPull = 0;
+            }
             topPullY = y;
           },
           { passive: false },
+        );
+        let introWheelPull = 0;
+        let introWheelTimer = null;
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            if (introOpen) return;
+            const atTop =
+              (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+            if (!atTop || e.deltaY >= 0) {
+              introWheelPull = 0;
+              return;
+            }
+            introWheelPull += -e.deltaY;
+            if (introWheelPull > 90) {
+              introWheelPull = 0;
+              openIntro();
+              return;
+            }
+            clearTimeout(introWheelTimer);
+            introWheelTimer = setTimeout(() => {
+              introWheelPull = 0;
+            }, 260);
+          },
+          { passive: true },
         );
 
         /* Fixed canvases must cover the whole screen, even while mobile browser bars show or hide.
@@ -2984,10 +3389,15 @@
         );
         revealEls.forEach((el) => revealObserver.observe(el));
 
-        /* Parallax: the text boxes move a little faster than the ground as
-           you scroll, so each box looks higher than the land behind it. The
-           translate property is separate from the reveal transform, so the
-           slide-in animation still works. */
+        /* Three parallax layers:
+           1. Background: the ground (land, river, hot springs, bison, ocean) scrolls
+              at page speed, the slowest layer.
+           2. Middle: birds, butterflies and storm clouds move 4% faster than the
+              ground, so they pass over it.
+           3. Foreground: the text boxes move 9% faster than the ground, so they
+              look highest above the land.
+           The translate property on the boxes is separate from the reveal transform,
+           so the slide-in animation still works. */
         const parallaxItems = revealEls.slice();
         let parallaxQueued = false;
         function runParallax() {
@@ -2995,10 +3405,10 @@
           if (reduceMotion) return;
           const vh =
             window.innerHeight || document.documentElement.clientHeight;
-          const depth = clamp(vh * 0.024, 6, 18);
+          const depth = clamp(vh * 0.09, 24, 80);
           for (const el of parallaxItems) {
             const r = el.getBoundingClientRect();
-            if (r.bottom < -120 || r.top > vh + 120) continue;
+            if (r.bottom < -160 || r.top > vh + 160) continue;
             const center = r.top + r.height / 2;
             const rel = clamp((center - vh / 2) / vh, -1, 1);
             el.style.translate = `0 ${(rel * depth).toFixed(1)}px`;
@@ -3012,6 +3422,17 @@
         window.addEventListener("scroll", queueParallax, { passive: true });
         window.addEventListener("resize", queueParallax);
         queueParallax();
+
+        /* Middle-layer parallax helper for birds, butterflies and storm clouds. */
+        function middleDepth(vh) {
+          if (reduceMotion) return 0;
+          return clamp(vh * 0.04, 10, 36);
+        }
+        function middleOffset(screenY, vh) {
+          const depth = middleDepth(vh);
+          if (!depth) return 0;
+          return clamp((screenY - vh / 2) / vh, -1, 1) * depth;
+        }
 
         /* =================================================================
          2. LEFT SECTION DRAWER
@@ -3326,6 +3747,7 @@
          ================================================================= */
         const creatureLayer = document.getElementById("creature-layer");
         const creatures = [];
+        let creaturesZoneVersion = -1;
         function createButterflySVG(color) {
           return `
           <svg width="36" height="30" viewBox="0 0 36 30" aria-hidden="true">
@@ -3343,41 +3765,68 @@
         `;
         }
         const palette = ["#f59e0b", "#ec4899", "#38bdf8", "#a78bfa"];
-        for (let i = 0; i < 4; i++) {
-          const el = document.createElement("div");
-          el.className = "creature-butterfly";
-          el.innerHTML = createButterflySVG(palette[i % palette.length]);
-          el.style.position = "absolute";
-          el.style.willChange = "transform";
-          el.style.setProperty(
-            "--flap-dur",
-            (0.22 + Math.random() * 0.14).toFixed(2) + "s",
-          );
-          creatureLayer.appendChild(el);
-          creatures.push({
-            el,
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight * 0.72,
-            vx: (Math.random() - 0.5) * 0.9,
-            vy: (Math.random() - 0.5) * 0.7,
-            phase: Math.random() * Math.PI * 2,
-            scale: rand(0.85, 1.08),
-          });
-        }
-        /* Different start phases so the butterflies never flutter in sync */
-        creatures.forEach((c) => {
-          const flap = c.el.querySelector(".wing-flap");
-          if (flap)
-            flap.style.animationDelay = (-Math.random() * 2.4).toFixed(2) + "s";
-        });
-        function updateCreatures(dt, t) {
+        /* Butterflies live on the middle layer: each one stays in its own
+           environment (valley, snow, canyon, dunes, meadow) and moves with the
+           middle parallax speed. They are never tied to the text boxes. */
+        function spawnCreatures() {
+          if (!land.zones) return;
+          creatures.forEach((c) => c.el.remove());
+          creatures.length = 0;
           const w = window.innerWidth;
-          const h = window.innerHeight;
-          /* Keep every butterfly over the land: stay above the sea, and hide if the sea fills the screen */
-          const ocRect = oceanCanvas.getBoundingClientRect();
-          const oceanTop = ocRect.height ? ocRect.top : h;
-          const limitY = Math.min(h - 60, oceanTop - 18);
-          const hidden = limitY < 26;
+          const zones = [
+            land.zones.valley,
+            land.zones.snow,
+            land.zones.canyon,
+            land.zones.dunes,
+            land.zones.meadow,
+          ];
+          const perZone = lowMemory ? 1 : 2;
+          let n = 0;
+          for (const z of zones) {
+            if (!z) continue;
+            const yA = z.yA + 60;
+            const yB = z.yB - 60;
+            if (yB - yA < 140) continue;
+            for (let i = 0; i < perZone; i++) {
+              const el = document.createElement("div");
+              el.className = "creature-butterfly";
+              el.innerHTML = createButterflySVG(palette[n % palette.length]);
+              el.style.position = "absolute";
+              el.style.willChange = "transform";
+              el.style.setProperty(
+                "--flap-dur",
+                (0.22 + Math.random() * 0.14).toFixed(2) + "s",
+              );
+              creatureLayer.appendChild(el);
+              /* Different start phases so the butterflies never flutter in sync */
+              const flap = el.querySelector(".wing-flap");
+              if (flap)
+                flap.style.animationDelay =
+                  (-Math.random() * 2.4).toFixed(2) + "s";
+              creatures.push({
+                el,
+                zoneA: yA,
+                zoneB: yB,
+                x: rand(36, Math.max(60, w - 36)),
+                y: rand(yA, yB),
+                vx: (Math.random() - 0.5) * 0.9,
+                vy: (Math.random() - 0.5) * 0.7,
+                phase: Math.random() * Math.PI * 2,
+                scale: rand(0.85, 1.08),
+              });
+              n++;
+            }
+          }
+          creaturesZoneVersion = land.version;
+        }
+        function updateCreatures(dt, t) {
+          if (!land.zones) return;
+          if (creaturesZoneVersion !== land.version || !creatures.length)
+            spawnCreatures();
+          const w = window.innerWidth;
+          const vh = window.innerHeight;
+          const scrollY =
+            window.scrollY || document.documentElement.scrollTop || 0;
           for (const c of creatures) {
             if (!reduceMotion) {
               c.phase += dt * 1.6;
@@ -3385,21 +3834,25 @@
               c.y += (c.vy + Math.cos(c.phase * 0.8) * 0.25) * dt * 60;
               if (c.x < -50) c.x = w + 40;
               if (c.x > w + 50) c.x = -40;
-              if (c.y < 30) c.vy = Math.abs(c.vy) * 0.8 + 0.2;
-              if (c.y > limitY) {
-                c.y = limitY;
+              if (c.y < c.zoneA) {
+                c.y = c.zoneA;
+                c.vy = Math.abs(c.vy) * 0.8 + 0.2;
+              }
+              if (c.y > c.zoneB) {
+                c.y = c.zoneB;
                 c.vy = -Math.abs(c.vy) * 0.8 - 0.3;
               }
               if (Math.random() < 0.006) {
                 c.vx += (Math.random() - 0.5) * 1.1;
                 c.vx = clamp(c.vx, -1.8, 1.8);
               }
-            } else if (c.y > limitY) {
-              c.y = Math.max(20, limitY);
             }
+            const nsy = c.y - scrollY;
+            const sy = nsy + middleOffset(nsy, vh);
+            const visible = sy > -60 && sy < vh + 60;
             const sx = (c.vx < 0 ? -1 : 1) * c.scale;
-            c.el.style.opacity = hidden ? "0" : "1";
-            c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${c.scale.toFixed(3)})`;
+            c.el.style.opacity = visible ? "1" : "0";
+            c.el.style.transform = `translate3d(${c.x.toFixed(1)}px, ${sy.toFixed(1)}px, 0) scale(${sx.toFixed(3)}, ${c.scale.toFixed(3)})`;
           }
         }
 
@@ -3412,8 +3865,9 @@
           w: 0,
           h: 0,
           dpr: 1,
-          init: false,
-          birds: [],
+          groups: [],
+          hawks: [],
+          zoneVersion: -1,
           maxSpeed: 105,
           maxForce: 190,
           radius: 110,
@@ -3424,50 +3878,152 @@
           shadowX: 17,
           shadowY: 23,
         };
-        function spawnBirds(count) {
-          const w = window.innerWidth,
-            h = window.innerHeight;
-          const ocRect = oceanCanvas.getBoundingClientRect();
-          const oceanTop = ocRect.height ? ocRect.top : h;
-          const limitY = Math.min(h - 40, oceanTop - 18);
-          const areaH = Math.max(160, limitY - 14);
-          flock.birds = [];
-          const heading = -0.45;
-          const cx = w * 0.5,
-            cy = 14 + areaH * 0.5;
-          const cluster = Math.min(w, areaH) * 0.26;
-          for (let i = 0; i < count; i++) {
-            const r = Math.sqrt(Math.random()) * cluster;
-            const a = Math.random() * Math.PI * 2;
-            const speed = flock.maxSpeed * (0.6 + Math.random() * 0.4);
-            const dir = heading + (Math.random() - 0.5) * 0.5;
-            flock.birds.push({
-              x: clamp(cx + Math.cos(a) * r, 24, w - 24),
-              y: clamp(cy + Math.sin(a) * r, 30, 14 + areaH - 20),
-              vx: Math.cos(dir) * speed,
-              vy: Math.sin(dir) * speed,
-              angle: dir,
-              flap: Math.random() * Math.PI * 2,
-              size: rand(1.05, 1.45),
-            });
+        /* Every environment has its own birds, on its own middle layer. A flock
+           stays inside its environment band and never follows the text boxes. */
+        function spawnBirds() {
+          if (!land.zones) return;
+          flock.groups = [];
+          flock.hawks = [];
+          const w = window.innerWidth;
+          const compact = w <= 900;
+          const scrollY =
+            window.scrollY || document.documentElement.scrollTop || 0;
+          const oceanRect = oceanSection.getBoundingClientRect();
+          const oceanTopPage = oceanRect.top + scrollY;
+          const oceanBotPage = oceanRect.bottom + scrollY;
+          const z = land.zones;
+          const defs = [
+            {
+              id: "valley",
+              yA: z.valley.yA + 24,
+              yB: z.valley.yB - 24,
+              colors: ["#2b2233", "#3a2c44", "#241d2f"],
+              sizeMin: 1.0,
+              sizeMax: 1.4,
+              speed: 1,
+              hawk: true,
+            },
+            {
+              id: "snow",
+              yA: z.snow.yA + 24,
+              yB: z.snow.yB - 24,
+              colors: ["#1f2937", "#334155", "#e2e8f0"],
+              sizeMin: 1.05,
+              sizeMax: 1.55,
+              speed: 0.88,
+              hawk: true,
+            },
+            {
+              id: "canyon",
+              yA: z.canyon.yA + 24,
+              yB: z.canyon.yB - 24,
+              colors: ["#2a2118", "#463222", "#1c1814"],
+              sizeMin: 0.95,
+              sizeMax: 1.4,
+              speed: 0.92,
+              hawk: true,
+            },
+            {
+              id: "dunes",
+              yA: z.dunes.yA + 24,
+              yB: z.dunes.yB - 24,
+              colors: ["#5c4633", "#3f3226", "#7a6147"],
+              sizeMin: 1.0,
+              sizeMax: 1.5,
+              speed: 0.88,
+              hawk: true,
+            },
+            {
+              id: "meadow",
+              yA: z.meadow.yA + 24,
+              yB: z.meadow.yB - 24,
+              colors: ["#1e3a5f", "#2f5d8a", "#3e7cb1"],
+              sizeMin: 0.8,
+              sizeMax: 1.15,
+              speed: 1.16,
+              hawk: false,
+            },
+            {
+              id: "ocean",
+              yA: oceanTopPage + 24,
+              yB: oceanBotPage - 24,
+              colors: ["#f8fafc", "#e2e8f0", "#ffffff"],
+              sizeMin: 1.2,
+              sizeMax: 1.65,
+              speed: 0.7,
+              hawk: false,
+            },
+          ];
+          const bandTarget = compact ? 1100 : 1300;
+          const perBand = lowMemory ? 3 : compact ? 4 : 5;
+          for (const def of defs) {
+            if (def.yB - def.yA < 120) continue;
+            const bands = Math.max(
+              1,
+              Math.round((def.yB - def.yA) / bandTarget),
+            );
+            const bandH = (def.yB - def.yA) / bands;
+            for (let bi = 0; bi < bands; bi++) {
+              const yA = def.yA + bi * bandH;
+              const yB = yA + bandH;
+              const gy = (yA + yB) / 2;
+              const gx = rand(w * 0.28, w * 0.72);
+              const cluster = Math.min(w * 0.32, (yB - yA) * 0.32);
+              const birds = [];
+              for (let i = 0; i < perBand; i++) {
+                const r = Math.sqrt(Math.random()) * cluster;
+                const a = Math.random() * Math.PI * 2;
+                const speed =
+                  flock.maxSpeed * def.speed * (0.6 + Math.random() * 0.4);
+                const dir = -0.45 + (Math.random() - 0.5) * 0.7;
+                birds.push({
+                  x: clamp(gx + Math.cos(a) * r, 24, w - 24),
+                  y: clamp(gy + Math.sin(a) * r, yA + 14, yB - 14),
+                  vx: Math.cos(dir) * speed,
+                  vy: Math.sin(dir) * speed,
+                  angle: dir,
+                  flap: Math.random() * Math.PI * 2,
+                  size: rand(def.sizeMin, def.sizeMax),
+                  color: def.colors[i % def.colors.length],
+                });
+              }
+              flock.groups.push({
+                id: def.id,
+                yA,
+                yB,
+                birds,
+                speed: def.speed,
+              });
+            }
+            if (def.hawk) {
+              const hx = clamp(w * 0.72, 140, w - 140);
+              const hy = clamp(
+                def.yA + (def.yB - def.yA) * 0.35,
+                def.yA + 48,
+                def.yB - 48,
+              );
+              flock.hawks.push({
+                env: def.id,
+                yA: def.yA + 16,
+                yB: def.yB - 16,
+                x: hx,
+                y: hy,
+                vx: -52,
+                vy: 16,
+                angle: Math.PI + 0.4,
+                flap: 0,
+                flapping: 0.4,
+                t: Math.random() * 20,
+                size: compact ? 1.75 : 2.55,
+                shadowX: 46,
+                shadowY: 64,
+              });
+            }
           }
-          /* One hawk from the tutorial demo: brown body and feathers, dark head, yellow beak */
-          flock.hawk = {
-            x: clamp(w * 0.72, 140, w - 140),
-            y: clamp(14 + areaH * 0.32, 48, 14 + areaH - 48),
-            vx: -52,
-            vy: 16,
-            angle: Math.PI + 0.4,
-            flap: 0,
-            flapping: 0.4,
-            t: 0,
-            size: w <= 900 ? 1.75 : 2.55,
-            shadowX: 46,
-            shadowY: 64,
-          };
+          flock.zoneVersion = land.version;
         }
         /* The starling shape from the tutorial: pointed head, pointed wings and a short tail */
-        function drawStarling(ctx, bird, color, size, wingRatio) {
+        function drawStarling(ctx, bird, color, size, wingRatio, sx, sy) {
           const span =
             7.6 *
             (wingRatio === undefined
@@ -3475,7 +4031,7 @@
               : wingRatio);
           const tip = -3.4 + (7.6 - span) * 0.35;
           ctx.save();
-          ctx.translate(bird.x, bird.y);
+          ctx.translate(sx === undefined ? bird.x : sx, sy === undefined ? bird.y : sy);
           ctx.rotate(bird.angle);
           ctx.scale(size, size);
           ctx.fillStyle = color;
@@ -3500,12 +4056,12 @@
           /* 1 = wings fully spread (glide), 0.7 = wings pulled in at the top of a beat */
           return 1 - 0.3 * (0.5 - 0.5 * Math.cos(bird.flap)) * bird.flapping;
         }
-        function drawFalcon(ctx, bird, size) {
+        function drawFalcon(ctx, bird, size, sx, sy) {
           const beat = falconBeat(bird);
           const span = 17 * beat;
           const tip = -8 + (1 - beat) * 3;
           ctx.save();
-          ctx.translate(bird.x, bird.y);
+          ctx.translate(sx === undefined ? bird.x : sx, sy === undefined ? bird.y : sy);
           ctx.rotate(bird.angle);
           ctx.scale(size, size);
           /* tail with two dark bands and a light tip */
@@ -3569,12 +4125,16 @@
           ctx.restore();
         }
         function updateBirds(dt, t) {
-          const w = window.innerWidth,
-            h = window.innerHeight;
+          const w = window.innerWidth;
+          const h = window.innerHeight;
           const dpr = canvasDpr();
-          if (flock.w !== w || flock.h !== h || flock.dpr !== dpr) {
-            const oldW = flock.w || w,
-              oldH = flock.h || h;
+          if (
+            flock.w !== w ||
+            flock.h !== h ||
+            flock.dpr !== dpr ||
+            flock.zoneVersion !== land.version ||
+            !flock.groups.length
+          ) {
             flock.w = w;
             flock.h = h;
             flock.dpr = dpr;
@@ -3582,117 +4142,113 @@
             birdCanvas.height = Math.round(h * dpr);
             birdCanvas.style.width = w + "px";
             birdCanvas.style.height = h + "px";
-            if (!flock.init) {
-              flock.init = true;
-              spawnBirds(lowMemory ? 6 : w <= 900 ? 10 : 16);
-            } else if (flock.birds.length) {
-              const sx = w / oldW,
-                sy = h / oldH;
-              for (const b of flock.birds) {
-                b.x *= sx;
-                b.y *= sy;
-              }
-              if (flock.hawk) {
-                flock.hawk.x *= sx;
-                flock.hawk.y *= sy;
-              }
-            }
+            spawnBirds();
           }
+          if (!flock.groups.length) return;
           const ctx = birdCtx;
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, w, h);
-          /* Keep the flock over the land: no birds over the sea, and hide the flock if the sea fills the screen */
-          const ocRect = oceanCanvas.getBoundingClientRect();
-          const oceanTop = ocRect.height ? ocRect.top : h;
-          const limitY = Math.min(h - 40, oceanTop - 18);
-          if (limitY < 60) {
-            birdCanvas.style.opacity = "0";
-            return;
-          }
           birdCanvas.style.opacity = "1";
-          const area = { x: 0, y: 14, width: w, height: limitY - 14 };
-          const margin = Math.min(
-            90,
-            Math.max(26, area.height * 0.3),
-            Math.max(30, area.width * 0.18),
-          );
+          const scrollY =
+            window.scrollY || document.documentElement.scrollTop || 0;
           const speedS = w <= 900 ? 0.8 : 1;
-          const maxSpeed = flock.maxSpeed * speedS;
-          const maxForce = flock.maxForce * speedS;
 
-          /* The hawk flies high above the land, so its shadow falls far below it on the ground */
-          const hawk = flock.hawk;
-          let hawkOn = false;
-          if (hawk) {
-            const hk = clamp((limitY - 14) / 480, 0.4, 1);
+          /* The hawks fly high above their own environment, so each shadow falls far below */
+          for (const hawk of flock.hawks) {
+            const bandTop = hawk.yA - scrollY;
+            const bandBot = hawk.yB - scrollY;
+            hawk._visible = !(bandBot < -160 || bandTop > h + 160);
+            const hk = clamp((hawk.yB - hawk.yA) / 480, 0.4, 1);
             hawk.shadowX = 46 * hk;
             hawk.shadowY = 64 * hk;
-            const hawkMinY = 24;
-            const hawkMaxY = limitY - 14 - hawk.shadowY * 0.72;
-            hawkOn = hawkMaxY - hawkMinY > 85;
-            if (hawkOn && !reduceMotion) {
-              hawk.t += dt;
-              /* the hawk soars along a slow looping path over the whole land area */
-              const tx = clamp(
-                w *
-                  (0.5 +
-                    0.34 * Math.sin(hawk.t * 0.19 + 0.5) +
-                    0.07 * Math.sin(hawk.t * 0.47)),
-                70,
-                w - 70,
-              );
-              const ty = clamp(
-                area.y +
-                  area.height * (0.5 + 0.27 * Math.sin(hawk.t * 0.25 + 1.4)),
-                hawkMinY + 26,
-                hawkMaxY - 26,
-              );
-              const hs = w <= 900 ? 86 : 112;
-              const dxT = tx - hawk.x,
-                dyT = ty - hawk.y;
-              const dT = Math.sqrt(dxT * dxT + dyT * dyT) || 1;
-              const want = hs * clamp(dT / 170, 0.22, 1);
-              let fx = (dxT / dT) * want - hawk.vx,
-                fy = (dyT / dT) * want - hawk.vy;
-              const fl = Math.sqrt(fx * fx + fy * fy),
-                hf = 175;
-              if (fl > hf) {
-                fx *= hf / fl;
-                fy *= hf / fl;
-              }
-              hawk.vx += fx * dt;
-              hawk.vy += fy * dt;
-              const hsp = Math.sqrt(hawk.vx * hawk.vx + hawk.vy * hawk.vy);
-              if (hsp > hs) {
-                hawk.vx *= hs / hsp;
-                hawk.vy *= hs / hsp;
-              }
-              hawk.x += hawk.vx * dt;
-              hawk.y += hawk.vy * dt;
-              if (hawk.x < 44) {
-                hawk.x = 44;
-                hawk.vx = Math.abs(hawk.vx) * 0.5 + 12;
-              }
-              if (hawk.x > w - 44) {
-                hawk.x = w - 44;
-                hawk.vx = -Math.abs(hawk.vx) * 0.5 - 12;
-              }
-              if (hawk.y < hawkMinY) {
-                hawk.y = hawkMinY;
-                hawk.vy = Math.abs(hawk.vy) * 0.5 + 8;
-              }
-              if (hawk.y > hawkMaxY) {
-                hawk.y = hawkMaxY;
-                hawk.vy = -Math.abs(hawk.vy) * 0.5 - 8;
-              }
-              if (hsp > 4) hawk.angle = Math.atan2(hawk.vy, hawk.vx);
-              hawk.flap += dt * 14;
-              /* mostly glides, and beats its wings now and then */
-              hawk.flapping = clamp(Math.sin(hawk.t * 0.9 + 0.8) * 3 - 1, 0, 1);
+            const hawkMinY = hawk.yA + 8;
+            const hawkMaxY = hawk.yB - 8;
+            hawk._on = hawkMaxY - hawkMinY > 85;
+            if (!hawk._on || !hawk._visible || reduceMotion) continue;
+            hawk.t += dt;
+            /* the hawk soars along a slow looping path over its environment */
+            const tx = clamp(
+              w *
+                (0.5 +
+                  0.34 * Math.sin(hawk.t * 0.19 + 0.5) +
+                  0.07 * Math.sin(hawk.t * 0.47)),
+              70,
+              w - 70,
+            );
+            const ty = clamp(
+              (hawkMinY + hawkMaxY) / 2 +
+                (hawkMaxY - hawkMinY) *
+                  0.27 *
+                  Math.sin(hawk.t * 0.25 + 1.4),
+              hawkMinY + 26,
+              hawkMaxY - 26,
+            );
+            const hs = w <= 900 ? 86 : 112;
+            const dxT = tx - hawk.x,
+              dyT = ty - hawk.y;
+            const dT = Math.sqrt(dxT * dxT + dyT * dyT) || 1;
+            const want = hs * clamp(dT / 170, 0.22, 1);
+            let fx = (dxT / dT) * want - hawk.vx,
+              fy = (dyT / dT) * want - hawk.vy;
+            const fl = Math.sqrt(fx * fx + fy * fy),
+              hf = 175;
+            if (fl > hf) {
+              fx *= hf / fl;
+              fy *= hf / fl;
             }
+            hawk.vx += fx * dt;
+            hawk.vy += fy * dt;
+            const hsp = Math.sqrt(hawk.vx * hawk.vx + hawk.vy * hawk.vy);
+            if (hsp > hs) {
+              hawk.vx *= hs / hsp;
+              hawk.vy *= hs / hsp;
+            }
+            hawk.x += hawk.vx * dt;
+            hawk.y += hawk.vy * dt;
+            if (hawk.x < 44) {
+              hawk.x = 44;
+              hawk.vx = Math.abs(hawk.vx) * 0.5 + 12;
+            }
+            if (hawk.x > w - 44) {
+              hawk.x = w - 44;
+              hawk.vx = -Math.abs(hawk.vx) * 0.5 - 12;
+            }
+            if (hawk.y < hawkMinY) {
+              hawk.y = hawkMinY;
+              hawk.vy = Math.abs(hawk.vy) * 0.5 + 8;
+            }
+            if (hawk.y > hawkMaxY) {
+              hawk.y = hawkMaxY;
+              hawk.vy = -Math.abs(hawk.vy) * 0.5 - 8;
+            }
+            if (hsp > 4) hawk.angle = Math.atan2(hawk.vy, hawk.vx);
+            hawk.flap += dt * 14;
+            /* mostly glides, and beats its wings now and then */
+            hawk.flapping = clamp(Math.sin(hawk.t * 0.9 + 0.8) * 3 - 1, 0, 1);
           }
 
-          if (!reduceMotion) {
+          for (const group of flock.groups) {
+            const groupTop = group.yA - scrollY;
+            const groupBot = group.yB - scrollY;
+            if (groupBot < -100 || groupTop > h + 100) continue;
+            const area = {
+              x: 0,
+              y: group.yA,
+              width: w,
+              height: group.yB - group.yA,
+            };
+            const margin = Math.min(
+              90,
+              Math.max(26, area.height * 0.3),
+              Math.max(30, area.width * 0.18),
+            );
+            const maxSpeed = flock.maxSpeed * group.speed * speedS;
+            const maxForce = flock.maxForce * speedS;
+            const hawk = flock.hawks.find(
+              (hk) => hk.env === group.id && hk._on && hk._visible,
+            );
+            const hawkOn = !!hawk;
+            if (reduceMotion) continue;
             const steer = (b, x, y) => {
               const len = Math.sqrt(x * x + y * y);
               if (len === 0) return { x: 0, y: 0 };
@@ -3707,7 +4263,7 @@
             };
             const rad2 = flock.radius * flock.radius;
             const sepD2 = flock.separationDistance * flock.separationDistance;
-            for (const b of flock.birds) {
+            for (const b of group.birds) {
               let sepX = 0,
                 sepY = 0,
                 aliX = 0,
@@ -3715,7 +4271,7 @@
                 cx = 0,
                 cy = 0,
                 n = 0;
-              for (const o of flock.birds) {
+              for (const o of group.birds) {
                 if (o === b) continue;
                 const dx = o.x - b.x,
                   dy = o.y - b.y;
@@ -3744,7 +4300,7 @@
                 add(steer(b, aliX, aliY), flock.alignment);
                 add(steer(b, cx / n - b.x, cy / n - b.y), flock.cohesion);
               }
-              /* soft turn back near the edges of the land area */
+              /* soft turn back near the edges of this environment band */
               let ex = 0,
                 ey = 0;
               if (b.x < area.x + margin) ex = 1;
@@ -3762,7 +4318,7 @@
                 const f = steer(b, ex, ey);
                 add({ x: f.x * strength, y: f.y * strength }, 2.6);
               }
-              /* the starlings scatter away from the hawk when it comes close */
+              /* small birds scatter away from their environment's hawk when it comes close */
               if (hawkOn) {
                 const hx = b.x - hawk.x,
                   hy = b.y - hawk.y;
@@ -3795,16 +4351,40 @@
           }
 
           /* Draw all ground shadows first, then the birds on top, as in the tutorial */
-          ctx.save();
-          ctx.translate(flock.shadowX, flock.shadowY);
-          for (const b of flock.birds)
-            drawStarling(ctx, b, "rgba(34, 48, 36, 0.17)", 0.72 * b.size);
-          ctx.restore();
-          if (hawkOn) {
+          for (const group of flock.groups) {
+            const groupTop = group.yA - scrollY;
+            const groupBot = group.yB - scrollY;
+            if (groupBot < -100 || groupTop > h + 100) {
+              for (const b of group.birds) b._sy = null;
+              continue;
+            }
+            for (const b of group.birds) {
+              const nsy = b.y - scrollY;
+              const sy = nsy + middleOffset(nsy, h);
+              if (sy < -70 || sy > h + 70) {
+                b._sy = null;
+                continue;
+              }
+              b._sy = sy;
+              drawStarling(
+                ctx,
+                b,
+                "rgba(34, 48, 36, 0.17)",
+                0.72 * b.size,
+                undefined,
+                b.x + flock.shadowX,
+                sy + flock.shadowY,
+              );
+            }
+          }
+          for (const hawk of flock.hawks) {
+            hawk._sy = null;
+            if (!hawk._on || !hawk._visible) continue;
+            const nsy = hawk.y - scrollY;
+            const sy = nsy + middleOffset(nsy, h);
+            if (sy < -90 || sy > h + 90) continue;
+            hawk._sy = sy;
             /* the hawk's shadow sits far below it, so the hawk reads as flying high above the land */
-            ctx.save();
-            ctx.translate(hawk.shadowX, hawk.shadowY);
-            /* the shadow keeps the hawk's wing span, so it glides when the hawk glides */
             const hawkSpan = falconBeat(hawk);
             drawStarling(
               ctx,
@@ -3812,6 +4392,8 @@
               "rgba(28, 38, 30, 0.12)",
               1.95 * hawk.size,
               hawkSpan,
+              hawk.x + hawk.shadowX,
+              sy + hawk.shadowY,
             );
             drawStarling(
               ctx,
@@ -3819,11 +4401,20 @@
               "rgba(28, 38, 30, 0.1)",
               1.6 * hawk.size,
               hawkSpan,
+              hawk.x + hawk.shadowX,
+              sy + hawk.shadowY,
             );
-            ctx.restore();
           }
-          for (const b of flock.birds) drawStarling(ctx, b, "#2b2233", b.size);
-          if (hawkOn) drawFalcon(ctx, hawk, hawk.size);
+          for (const group of flock.groups) {
+            for (const b of group.birds) {
+              if (b._sy === null || b._sy === undefined) continue;
+              drawStarling(ctx, b, b.color, b.size, undefined, b.x, b._sy);
+            }
+          }
+          for (const hawk of flock.hawks) {
+            if (hawk._sy === null || hawk._sy === undefined) continue;
+            drawFalcon(ctx, hawk, hawk.size, hawk.x, hawk._sy);
+          }
         }
 
         /* =================================================================
@@ -4651,7 +5242,7 @@
         const riverLayer = document.getElementById("river-layer");
         const landCanvas = document.getElementById("land-canvas");
         const landCtx = landCanvas.getContext("2d");
-        const land = { w: 0, h: 0, dpr: 0 };
+        const land = { w: 0, h: 0, dpr: 0, zones: null, version: 0 };
         /* Yellowstone zone: hot springs and geysers are drawn on the land map; steam,
            eruptions and local wildlife animate on a screen-sized canvas. */
         const wildCanvas = document.getElementById("wild-canvas");
@@ -6077,6 +6668,16 @@
             }
           });
 
+          /* Remember where each environment sits on the page, so birds and
+             butterflies can live in their own environment on the middle layer. */
+          land.zones = {
+            valley: { yA: vaA, yB: vaB },
+            snow: { yA: snA, yB: snB },
+            canyon: { yA: caA, yB: caB },
+            dunes: { yA: duA, yB: duB },
+            meadow: { yA: meA, yB: h },
+          };
+          land.version++;
           /* The scratch layer was only needed while drawing: release it to save RAM. */
           land.scratch = null;
         }
@@ -8905,6 +9506,13 @@
           sctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
           sctx.clearRect(0, 0, cw, ch);
           const sprite = ocean.cloudSprite;
+          /* Storm clouds sit on the middle parallax layer: they move a little
+             faster than the ground as the storm section scrolls by. */
+          const cloudShift =
+            clamp((rect.top + rect.height / 2 - vh / 2) / vh, -1, 1) *
+            middleDepth(vh);
+          sctx.save();
+          sctx.translate(0, cloudShift);
           for (const c of storm.clouds) {
             c.x += c.v * dt;
             if (c.x > cw + 100) c.x = -560 * c.s - rand(0, 200);
@@ -8912,6 +9520,7 @@
             sctx.globalAlpha = c.a * level;
             sctx.drawImage(sprite, c.x, c.y, 560 * c.s, 340 * c.s);
           }
+          sctx.restore();
           sctx.globalAlpha = 1;
           /* dissolve the lower part of the cloud bank instead of letting it stop at a hard line */
           sctx.globalCompositeOperation = "destination-out";
