@@ -102,8 +102,9 @@
       }
 
       /* Circuit board inside the computer case. It sits on the html element, behind the page,
-         so the pull gap shows it like the inside of a ripped-open case. A repeating tile of
-         shaded parts gives the 3D look, and the LEDs blink when the gap is open. */
+         so the pull gap shows it like the inside of a ripped-open case. It looks like an
+         Apple IIe board: olive board, white labels, rows of black chips, and 2 red LEDs
+         that blink while the gap is open. */
       #case-board {
         position: absolute;
         top: 0;
@@ -116,34 +117,34 @@
         background:
           radial-gradient(
             120% 140% at 82% -20%,
-            rgba(120, 255, 180, 0.14) 0%,
-            rgba(120, 255, 180, 0) 55%
+            rgba(255, 255, 225, 0.08) 0%,
+            rgba(255, 255, 225, 0) 55%
           ),
           radial-gradient(
             90% 120% at 8% 120%,
-            rgba(0, 0, 0, 0.55) 0%,
+            rgba(0, 0, 0, 0.38) 0%,
             rgba(0, 0, 0, 0) 60%
           ),
           repeating-linear-gradient(
             0deg,
-            rgba(255, 255, 255, 0.022) 0 1px,
+            rgba(255, 255, 220, 0.018) 0 1px,
             rgba(0, 0, 0, 0) 1px 4px
           ),
           repeating-linear-gradient(
             90deg,
-            rgba(255, 255, 255, 0.018) 0 1px,
+            rgba(255, 255, 220, 0.014) 0 1px,
             rgba(0, 0, 0, 0) 1px 4px
           ),
           linear-gradient(
             118deg,
-            #0f3b24 0%,
-            #0a2a1a 38%,
-            #071c11 72%,
-            #05140c 100%
+            #8c8d51 0%,
+            #7e8049 38%,
+            #6e7240 72%,
+            #5e6237 100%
           );
         box-shadow:
-          inset 0 18px 30px rgba(0, 0, 0, 0.6),
-          inset 0 -26px 40px rgba(0, 0, 0, 0.55);
+          inset 0 18px 30px rgba(0, 0, 0, 0.35),
+          inset 0 -26px 40px rgba(0, 0, 0, 0.4);
       }
       #case-board svg {
         display: block;
@@ -4196,89 +4197,184 @@
               `</g>`;
           };
 
-          /* Copper traces: dark shadow under each line and a thin light edge on top */
+          /* Thin tan traces, like the fine wiring lines on the Apple IIe board. */
           const tracePaths = [
-            "M -10 10 H 120 L 132 22 V 36",
-            "M 164 8 V 36",
-            "M 206 8 V 36",
-            "M 286 8 V 36",
-            "M 316 8 H 396 V 30",
-            "M 142 46 V 120",
-            "M 204 44 V 126",
-            "M 288 40 V 132",
-            "M 394 40 V 122",
-            "M -10 128 H 142",
-            "M 142 128 H 288 L 300 140 H 398 L 410 128 H 470",
-            "M 204 128 V 142 H 216",
-            "M 100 138 H 204",
-            "M 288 134 H 320 L 332 146",
-            "M -10 182 H 96 L 108 170",
-            "M 96 182 H 194",
-            "M 194 182 V 156",
-            "M 96 182 V 222",
-            "M 142 182 H 300 L 312 194 H 408 L 420 206 H 470",
-            "M 336 172 H 348",
-            "M 330 166 H 340",
-            "M 96 222 H 252 L 264 232 H 460",
-            "M 264 200 V 232",
-            "M 470 118 V 196 L 458 208",
+            "M 0 74 H 318",
+            "M 240 66 V 116 H 318",
+            "M 0 124 H 66",
+            "M 0 170 H 66",
+            "M 0 216 H 66",
+            "M 300 130 H 368 V 200",
+            "M 300 190 H 368",
+            "M 300 260 H 340 V 330 H 0",
+            "M 960 224 H 986 V 168",
+            "M 986 252 H 1000",
+            "M 1096 120 H 1118 V 170",
+            "M 1118 90 H 1280",
+            "M 960 70 V 88",
+            "M 690 60 H 1004",
+            "M 700 300 H 960",
+            "M 400 66 V 80",
+            "M 1080 300 H 1280 V 344",
+            "M 0 336 H 420",
           ];
           const traces = tracePaths
             .map(
               (d) =>
-                `<path d="${d}" fill="none" stroke="#04150d" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(-2.2,3)" opacity="0.85"/>` +
-                `<path d="${d}" fill="none" stroke="#17653c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>` +
-                `<path d="${d}" fill="none" stroke="#49c37f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" transform="translate(0.9,-1.1)" opacity="0.5"/>`,
+                `<path d="${d}" fill="none" stroke="#474a26" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.4,1.6)" opacity="0.4"/>` +
+                `<path d="${d}" fill="none" stroke="#c9c07a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.42"/>`,
             )
             .join("");
           const viaSpots = [
-            [120, 10],
-            [396, 16],
-            [142, 120],
-            [206, 122],
-            [288, 128],
-            [394, 112],
-            [470, 16],
-            [14, 82],
-            [402, 168],
-            [238, 226],
-            [408, 194],
-            [312, 196],
-            [216, 142],
-            [96, 222],
-            [470, 196],
-            [332, 146],
+            [318, 74],
+            [240, 66],
+            [368, 200],
+            [960, 224],
+            [1118, 170],
+            [700, 60],
+            [400, 66],
+            [1080, 300],
+            [60, 336],
+            [620, 74],
           ];
+
+          const silk = (x, y, txt, size, anchor) =>
+            `<text x="${x}" y="${y}" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="${size}" fill="#f4efd8" fill-opacity="0.86" letter-spacing="0.5"${anchor ? ` text-anchor="${anchor}"` : ""}>${txt}</text>`;
+          const plate = (x, y, w, h, txt) =>
+            `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#f1ecd6" fill-opacity="0.93"/>` +
+            `<text x="${(x + w / 2).toFixed(1)}" y="${(y + h * 0.73).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#33361f">${txt}</text>`;
+          const disc = (cx, cy, r) =>
+            `<circle cx="${(cx + 1.4).toFixed(1)}" cy="${(cy + 2).toFixed(1)}" r="${r}" fill="#3c3a1d" opacity="0.5"/>` +
+            `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#c8692f"/>` +
+            `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e59a5c" stroke-width="1" opacity="0.5"/>` +
+            `<ellipse cx="${(cx - r * 0.3).toFixed(1)}" cy="${(cy - r * 0.34).toFixed(1)}" rx="${(r * 0.34).toFixed(1)}" ry="${(r * 0.17).toFixed(1)}" fill="#ffd9a8" opacity="0.45"/>`;
+          const mountHole = (cx, cy, r) =>
+            `<circle cx="${cx}" cy="${cy}" r="${r + 7}" fill="#efe9cf" fill-opacity="0.9"/>` +
+            `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#cbRing)"/>` +
+            `<circle cx="${cx}" cy="${cy}" r="${(r * 0.62).toFixed(1)}" fill="url(#cbHole)"/>`;
+          const vchip = (xRight, yTop, len, thick, n) =>
+            `<g transform="translate(${xRight},${yTop}) rotate(90)">` +
+            chip(9, 0, len - 18, thick, n, (len - 36) / (n - 1)) +
+            `</g>`;
+          const vres = (x, y, len) =>
+            `<g transform="translate(${x},${y}) rotate(90)">` + resistor(0, 0, len) + `</g>`;
+          const socket = (x, y, w, h, cols, rows) => {
+            let s = `<rect x="${x + 2}" y="${y + 3}" width="${w}" height="${h}" rx="3" fill="#3e3f24" opacity="0.45"/>`;
+            s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ece6cf"/>`;
+            const cw = w / (cols + 1), ch = h / (rows + 1);
+            for (let c = 0; c < cols; c++)
+              for (let r = 0; r < rows; r++) {
+                const px = x + cw * (c + 1), py = y + ch * (r + 1);
+                s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.2" fill="#23261a"/>`;
+                s += `<circle cx="${(px - 0.7).toFixed(1)}" cy="${(py - 0.8).toFixed(1)}" r="0.9" fill="#8d8a70" opacity="0.7"/>`;
+              }
+            return s;
+          };
+
+          const chipXs = [420, 495, 570, 645, 720, 795, 870, 945];
+
+          /* White silkscreen print, like the labels on the Apple IIe board. */
+          const labels =
+            silk(18, 40, "APPLE IIe  P.A.L.", 20) +
+            silk(18, 58, "© 1984", 11) +
+            silk(22, 98, "POWER ON", 9) +
+            silk(164, 92, "CR1", 8) +
+            silk(548, 38, "CR2", 8) +
+            silk(698, 68, "1 PADDLE IN 5 9", 8) +
+            silk(1014, 68, "GAME I/O", 8) +
+            silk(972, 154, "U2", 8) +
+            chipXs.map((x, i) => silk(x - 30, 84, "C" + (i + 1), 9)).join("") +
+            silk(18, 114, "C9", 9) +
+            silk(18, 160, "C10", 9) +
+            silk(18, 206, "C11", 9) +
+            silk(76, 120, "R1", 8) +
+            silk(1112, 98, "R3", 8) +
+            silk(1152, 98, "R4", 8) +
+            silk(1192, 98, "R5", 8) +
+            silk(1112, 170, "R6", 8) +
+            silk(1152, 170, "R7", 8) +
+            silk(1192, 170, "R8", 8) +
+            silk(1112, 242, "R9", 8) +
+            silk(1152, 242, "R10", 8) +
+            silk(1192, 242, "R11", 8) +
+            silk(150, 206, "J13", 8) +
+            silk(1000, 162, "J15", 8) +
+            silk(14, 298, "J14 POWER", 8);
+
+          /* White printed outlines around connectors, and the connectors themselves. */
+          const outlines =
+            `<rect x="690" y="4" width="150" height="48" rx="5" fill="none" stroke="#f4efd8" stroke-width="1.5" opacity="0.5"/>` +
+            `<rect x="862" y="6" width="70" height="46" rx="4" fill="none" stroke="#f4efd8" stroke-width="1.5" opacity="0.5"/>` +
+            `<rect x="1004" y="6" width="94" height="46" rx="4" fill="none" stroke="#f4efd8" stroke-width="1.5" opacity="0.5"/>`;
+          const connectors =
+            `<rect x="706" y="10" width="118" height="40" rx="6" fill="#0d0f11"/>` +
+            `<rect x="710" y="12" width="110" height="9" rx="4" fill="#484f56" opacity="0.6"/>` +
+            `<rect x="718" y="26" width="94" height="18" rx="3" fill="#050607"/>` +
+            `<circle cx="712" cy="30" r="6" fill="url(#cbPin)"/><circle cx="712" cy="30" r="2.4" fill="#181b1e"/>` +
+            `<circle cx="818" cy="30" r="6" fill="url(#cbPin)"/><circle cx="818" cy="30" r="2.4" fill="#181b1e"/>` +
+            `<rect x="868" y="16" width="52" height="26" rx="3" fill="#14171a"/>` +
+            `<rect x="874" y="20" width="40" height="6" rx="2" fill="#3d444b" opacity="0.6"/>` +
+            [0, 1, 2, 3, 4]
+              .map((i) => `<rect x="${(877 + i * 8).toFixed(1)}" y="31" width="3" height="9" rx="0.8" fill="url(#cbGold)"/>`)
+              .join("") +
+            `<rect x="1014" y="12" width="74" height="34" rx="4" fill="#e7e2cb"/>` +
+            `<rect x="1026" y="18" width="50" height="12" rx="2" fill="#1b1d16"/>` +
+            [0, 1, 2, 3, 4, 5, 6]
+              .map((i) => `<rect x="${(1028 + i * 7).toFixed(1)}" y="32" width="3" height="10" rx="0.8" fill="#b9b18d"/>`)
+              .join("");
+          const powerConn =
+            `<rect x="12" y="304" width="82" height="40" rx="4" fill="#101214"/>` +
+            `<rect x="16" y="308" width="74" height="6" rx="3" fill="#3d444b" opacity="0.5"/>` +
+            [0, 1, 2, 3, 4, 5]
+              .map(
+                (i) =>
+                  `<circle cx="${(22 + i * 12).toFixed(1)}" cy="328" r="4.6" fill="url(#cbPin)"/>` +
+                  `<circle cx="${(22 + i * 12).toFixed(1)}" cy="328" r="2" fill="#14171a"/>`,
+              )
+              .join("");
 
           const tile =
             traces +
             viaSpots.map(([vx, vy]) => via(vx, vy)).join("") +
-            resistor(250, 160, 88) +
-            [
-              smd(340, 150, 14, 7, false),
-              smd(360, 150, 10, 8, true),
-              smd(378, 150, 14, 7, false),
-              smd(340, 164, 12, 7, true),
-              smd(358, 164, 14, 7, false),
-              smd(380, 164, 10, 8, true),
-            ].join("") +
-            crystal(24, 152, 68, 24) +
-            header(108, 148, 84, 10) +
-            transistor(220, 158) +
-            chip(26, 58, 112, 48, 14, 7.2) +
-            cap(172, 76, 26) +
-            chip(214, 58, 62, 32, 4, 13) +
-            heatsink(298, 34, 88, 66) +
-            terminal(404, 44, 64, 72) +
-            led(32, 34, "green", 2.6, -0.4, true) +
-            led(150, 30, "amber", 3.2, -1.1, false) +
-            led(246, 30, "red", 2.3, -0.7, false) +
-            led(448, 30, "green", 3.0, -1.5, true) +
-            led(448, 130, "amber", 2.8, -0.6, true) +
-            led(56, 188, "green", 2.9, -0.9, false) +
-            led(150, 188, "amber", 2.1, -1.4, false) +
-            led(252, 190, "blue", 3.4, -0.2, true) +
-            led(372, 190, "red", 2.5, -1.7, false);
+            labels +
+            outlines +
+            connectors +
+            powerConn +
+            mountHole(262, 40, 24) +
+            mountHole(612, 40, 24) +
+            mountHole(1215, 38, 24) +
+            plate(332, 16, 112, 20, "820 - 0073") +
+            plate(332, 40, 112, 20, "607 - 0264") +
+            chipXs.map((x) => vchip(x, 90, 224, 24, 14)).join("") +
+            cap(36, 138, 20) +
+            cap(36, 184, 20) +
+            cap(36, 230, 20) +
+            resistor(76, 124, 52) +
+            resistor(76, 144, 52) +
+            resistor(76, 164, 52) +
+            disc(104, 196, 7) +
+            disc(124, 198, 6) +
+            disc(88, 208, 5) +
+            transistor(170, 150) +
+            transistor(202, 172) +
+            socket(150, 212, 44, 96, 2, 9) +
+            chip(970, 102, 120, 24, 10, 11) +
+            socket(1000, 168, 42, 96, 2, 9) +
+            disc(1072, 182, 6) +
+            disc(1090, 192, 5) +
+            disc(1064, 282, 6) +
+            transistor(1082, 240) +
+            vres(1140, 104, 44) +
+            vres(1180, 104, 44) +
+            vres(1220, 104, 44) +
+            vres(1140, 176, 44) +
+            vres(1180, 176, 44) +
+            vres(1220, 176, 44) +
+            vres(1140, 248, 44) +
+            vres(1180, 248, 44) +
+            vres(1220, 248, 44) +
+            led(140, 94, "red", 2.6, -0.4, true) +
+            led(522, 46, "red", 3.1, -1.3, true);
 
           const board = document.createElement("div");
           board.id = "case-board";
@@ -4300,12 +4396,13 @@
             `<radialGradient id="cbMetalTop" cx="0.36" cy="0.3" r="0.75"><stop offset="0" stop-color="#f4f8fa"/><stop offset="0.45" stop-color="#b7c1c7"/><stop offset="0.8" stop-color="#7c868d"/><stop offset="1" stop-color="#525b62"/></radialGradient>` +
             `<radialGradient id="cbCapBody" cx="0.35" cy="0.28" r="0.85"><stop offset="0" stop-color="#3a5878"/><stop offset="0.55" stop-color="#18293d"/><stop offset="1" stop-color="#070f1a"/></radialGradient>` +
             `<radialGradient id="cbRing" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#eef3f6"/><stop offset="0.55" stop-color="#9aa4ab"/><stop offset="1" stop-color="#4d565c"/></radialGradient>` +
+            `<radialGradient id="cbHole" cx="0.4" cy="0.32" r="0.8"><stop offset="0" stop-color="#55573e"/><stop offset="0.7" stop-color="#3f412d"/><stop offset="1" stop-color="#2c2e20"/></radialGradient>` +
             `<radialGradient id="cbDomeGreen" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#f2fff4"/><stop offset="0.3" stop-color="#8bff9e"/><stop offset="0.72" stop-color="#22c85a"/><stop offset="1" stop-color="#0a632c"/></radialGradient>` +
             `<radialGradient id="cbDomeAmber" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff4d6"/><stop offset="0.3" stop-color="#ffc15a"/><stop offset="0.72" stop-color="#d97b16"/><stop offset="1" stop-color="#6b3204"/></radialGradient>` +
             `<radialGradient id="cbDomeRed" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fff0ec"/><stop offset="0.3" stop-color="#ff7a63"/><stop offset="0.72" stop-color="#cf2a1c"/><stop offset="1" stop-color="#5c0f08"/></radialGradient>` +
             `<radialGradient id="cbDomeBlue" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#eef8ff"/><stop offset="0.3" stop-color="#7fc8ff"/><stop offset="0.72" stop-color="#1f7fd6"/><stop offset="1" stop-color="#0a3a6b"/></radialGradient>` +
             `<radialGradient id="cbDomeYellow" cx="0.36" cy="0.3" r="0.78"><stop offset="0" stop-color="#fbffe0"/><stop offset="0.3" stop-color="#e9ff6b"/><stop offset="0.72" stop-color="#a8c81f"/><stop offset="1" stop-color="#46610a"/></radialGradient>` +
-            `<pattern id="cbTile" width="480" height="240" patternUnits="userSpaceOnUse">${tile}</pattern>` +
+            `<pattern id="cbTile" width="1280" height="360" patternUnits="userSpaceOnUse">${tile}</pattern>` +
             `</defs>` +
             `<rect width="100%" height="100%" fill="url(#cbTile)"/>` +
             `</svg>`;
